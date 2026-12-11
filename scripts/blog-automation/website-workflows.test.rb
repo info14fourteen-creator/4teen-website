@@ -35,6 +35,13 @@ def run_deploy_step(token:, account:, main_sha:)
 end
 
 checks = {
+  'website PR CI builds without deploy permissions or service credentials' => -> {
+    doc = workflow('website-pr-checks')
+    job = doc.fetch('jobs').fetch('verify')
+    triggers(doc).keys == ['pull_request'] && doc.fetch('permissions') == { 'contents' => 'read' } &&
+      !job.key?('environment') && !job.key?('permissions') && !job.to_s.match?(/secrets\.|cf:deploy|cloudflare deploy/) &&
+      commands(job).include?('pnpm run cf:build') && commands(job).include?('website-workflows.test.rb')
+  },
   'daily jobs cannot be started by a push or event payload, nor write repository contents' => -> {
     doc = workflow('daily-blog-publish')
     triggers(doc).keys.sort == %w[schedule workflow_dispatch] &&
