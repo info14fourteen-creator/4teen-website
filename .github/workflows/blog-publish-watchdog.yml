@@ -7,96 +7,30 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
   group: blog-publish-watchdog
   cancel-in-progress: true
 
 jobs:
-  verify-and-recover:
+  verify-freshness:
+    if: github.ref == 'refs/heads/main' && vars.WEBSITE_DIGEST_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      TZ: Asia/Tashkent
+    timeout-minutes: 5
     steps:
-      - name: Check live blog freshness
-        id: freshness
+      - name: Report publication freshness
         shell: bash
         run: |
           set -euo pipefail
-
-          expected_human_date="$(date '+%b %-d, %Y')"
-          expected_run_date="$(date '+%Y-%m-%d')"
+          expected_date="$(date -u '+%b %-d, %Y')"
           body_file="$(mktemp)"
-
-          status_code="$(curl --silent --show-error --location --output "${body_file}" --write-out '%{http_code}' https://4teen.me/blog)"
-
-          stale="false"
-          reason="healthy"
-
-          if [ "${status_code}" != "200" ]; then
-            stale="true"
-            reason="http-${status_code}"
-          elif grep -Fq 'NEXT_HTTP_ERROR_FALLBACK;404' "${body_file}" || \
-            grep -Fq 'id=\"__next_error__\"' "${body_file}" || \
-            grep -Fq '<meta name=\"robots\" content=\"noindex\"' "${body_file}"; then
-            stale="true"
-            reason="error-shell"
-          elif ! grep -Fq "${expected_human_date}" "${body_file}"; then
-            stale="true"
-            reason="missing-date-${expected_run_date}"
+          trap 'rm -f "$body_file"' EXIT
+          status="$(curl --silent --show-error --location --max-time 30 --output "$body_file" --write-out '%{http_code}' https://4teen.me/blog)"
+          if [[ "$status" != '200' ]] ||
+            grep -Eq 'NEXT_HTTP_ERROR_FALLBACK;404|id="__next_error__"|<meta name="robots" content="noindex"' "$body_file" ||
+            ! grep -Fq "$expected_date" "$body_file"; then
+            echo "::warning::Blog does not show today's digest. Review a draft and deploy separately. No publication was triggered."
+            exit 0
           fi
-
-          {
-            echo "expected_human_date=${expected_human_date}"
-            echo "expected_run_date=${expected_run_date}"
-            echo "status_code=${status_code}"
-            echo "stale=${stale}"
-            echo "reason=${reason}"
-          } >> "${GITHUB_OUTPUT}"
-
-          {
-            echo "## Blog watchdog"
-            echo "- Expected date: ${expected_human_date}"
-            echo "- HTTP status: ${status_code}"
-            echo "- Fresh: $([ "${stale}" = "false" ] && echo yes || echo no)"
-            echo "- Reason: ${reason}"
-          } >> "${GITHUB_STEP_SUMMARY}"
-
-          rm -f "${body_file}"
-
-      - name: Re-trigger daily publish
-        if: steps.freshness.outputs.stale == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EXPECTED_RUN_DATE: ${{ steps.freshness.outputs.expected_run_date }}
-          STALE_REASON: ${{ steps.freshness.outputs.reason }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          gh api "repos/${GITHUB_REPOSITORY}/dispatches" \
-            -X POST \
-            --input - <<JSON
-          {
-            "event_type": "daily-blog-publish",
-            "client_payload": {
-              "runDate": "${EXPECTED_RUN_DATE}",
-              "force": true,
-              "watchdog": true,
-              "reason": "${STALE_REASON}"
-            }
-          }
-          JSON
-
-          {
-            echo "## Recovery"
-            echo "- Triggered daily-blog-publish for ${EXPECTED_RUN_DATE}"
-            echo "- Reason: ${STALE_REASON}"
-          } >> "${GITHUB_STEP_SUMMARY}"
-
-      - name: Healthy blog summary
-        if: steps.freshness.outputs.stale != 'true'
-        run: echo "Blog already has today's article live."
+          echo "Today's digest is live."

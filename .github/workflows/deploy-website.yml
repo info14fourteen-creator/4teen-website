@@ -1,14 +1,18 @@
 name: Deploy Website
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-  repository_dispatch:
-    types:
-      - website-deploy
+    inputs:
+      confirm_deploy:
+        description: Deploy the reviewed main revision to the existing production Worker
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: deploy-website
@@ -16,82 +20,46 @@ concurrency:
 
 jobs:
   deploy:
+    if: >-
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_deploy == true)) &&
+      github.repository == 'info14fourteen-creator/4teen-website' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      vars.WEBSITE_DEPLOY_ENABLED == 'true'
+    environment: website-production
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      BLOG_CONTENT_SOURCE: snapshot
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - name: Setup pnpm
-        run: corepack enable
-
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
 
-      - name: Load deployment credentials from ops control plane
-        env:
-          OPS_EXPORT_BASE_URL: ${{ vars.OPS_EXPORT_BASE_URL || 'https://fourteen-wallet-api-7af291023d36.herokuapp.com' }}
-          OPS_GITHUB_OIDC_AUDIENCE: ${{ vars.OPS_GITHUB_OIDC_AUDIENCE || '4teen-ops-runner' }}
+      - name: Build the reviewed website revision
+        run: pnpm run cf:build
+
+      - name: Deploy the existing 4teen.me Worker
         shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          node - <<'NODE'
-          async function readJson(response) {
-            try {
-              return await response.json();
-            } catch {
-              return null;
-            }
-          }
-
-          async function fetchOidcToken() {
-            const requestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
-            const requestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
-            const audience = encodeURIComponent(process.env.OPS_GITHUB_OIDC_AUDIENCE || "4teen-ops-runner");
-
-            if (!requestUrl || !requestToken) {
-              throw new Error("GitHub OIDC request metadata is missing");
-            }
-
-            const separator = requestUrl.includes("?") ? "&" : "?";
-            const response = await fetch(`${requestUrl}${separator}audience=${audience}`, {
-              headers: { Authorization: `Bearer ${requestToken}` },
-            });
-            const payload = await readJson(response);
-
-            if (!response.ok || !payload?.value) {
-              throw new Error(payload?.message || `Failed to fetch OIDC token (${response.status})`);
-            }
-
-            return payload.value;
-          }
-
-          async function main() {
-            const baseUrl = String(process.env.OPS_EXPORT_BASE_URL).replace(/\/+$/, "");
-            const response = await fetch(`${baseUrl}/ops/blog-daily-publish-config`, {
-              headers: { Authorization: `Bearer ${await fetchOidcToken()}` },
-            });
-            const payload = await readJson(response);
-            const token = payload?.result?.cloudflareApiToken;
-
-            if (!response.ok || typeof token !== "string" || !token.trim()) {
-              throw new Error(payload?.error || payload?.message || "Cloudflare deployment token is unavailable");
-            }
-
-            const { appendFile } = await import("node:fs/promises");
-            await appendFile(process.env.GITHUB_ENV, `CLOUDFLARE_API_TOKEN=${token.trim()}\n`);
-          }
-
-          main().catch((error) => {
-            console.error(error);
-            process.exit(1);
-          });
-          NODE
-
-      - name: Deploy 4teen.me
-        run: pnpm run cf:deploy
+          : "${CLOUDFLARE_API_TOKEN:?Set the website-production Cloudflare token}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the website-production Cloudflare account ID}"
+          main_sha="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::main moved after this run started; approve the run for the latest revision instead."
+            exit 1
+          fi
+          pnpm exec opennextjs-cloudflare deploy
