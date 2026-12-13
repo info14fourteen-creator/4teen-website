@@ -1,457 +1,90 @@
-name: Daily Blog Publish
+name: Daily Blog Draft
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/daily-blog-publish.yml
-      - .npmrc
-      - scripts/blog-automation/daily-digest-runner.mjs
   schedule:
     - cron: '30 6 * * *'
-  repository_dispatch:
-    types:
-      - daily-blog-publish
   workflow_dispatch:
     inputs:
-      run_date:
-        description: Optional YYYY-MM-DD override
-        required: false
-        type: string
-      force:
-        description: Force publish even if the day already has a post
-        required: false
-        default: false
+      prepare_draft:
+        description: Prepare a review artifact with the website OpenAI key (unchecked runs no-publish smoke)
         type: boolean
-      skip_deploy:
-        description: Skip Cloudflare deploy
-        required: false
+        required: true
         default: false
-        type: boolean
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 concurrency:
-  group: daily-blog-publish
+  group: daily-blog-draft
   cancel-in-progress: false
 
 jobs:
-  publish:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.prepare_draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      CI: "1"
-      NEXT_TELEMETRY_DISABLED: "1"
-      NODE_OPTIONS: --max-old-space-size=4096
-      BLOG_CONTENT_SOURCE: snapshot
-      BLOG_DATABASE_URL: ""
-      DAILY_DIGEST_FEED_URL: ""
-      DAILY_DIGEST_WRITER_MODEL: gpt-5.5
-      DAILY_DIGEST_WRITER_EFFORT: high
-      DAILY_DIGEST_TRIAGE_MODEL: gpt-5-nano
-      DAILY_DIGEST_ANALYSIS_MODEL: gpt-5-mini
-      DAILY_DIGEST_METADATA_MODEL: gpt-5-nano
-      DAILY_DIGEST_IMAGE_MODE: openai-generate
-      DAILY_DIGEST_SCAN_ARTICLES: "24"
-      DAILY_DIGEST_DEEP_ANALYSIS_ARTICLES: "8"
-      DAILY_DIGEST_MAX_ARTICLES: "12"
-      DAILY_DIGEST_LOOKBACK_HOURS: "24"
-      DAILY_DIGEST_SIGNATURE: Stan At, 4teen Founder
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Fetch automation config from ops control plane
-        env:
-          OPS_EXPORT_BASE_URL: ${{ vars.OPS_EXPORT_BASE_URL || 'https://fourteen-wallet-api-7af291023d36.herokuapp.com' }}
-          OPS_GITHUB_OIDC_AUDIENCE: ${{ vars.OPS_GITHUB_OIDC_AUDIENCE || '4teen-ops-runner' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          attempts=3
-          delay_seconds=15
-
-          for attempt in $(seq 1 "${attempts}"); do
-            if node - <<'NODE'
-          const fs = require('node:fs');
-
-          async function readJson(response) {
-            try {
-              return await response.json();
-            } catch {
-              return null;
-            }
-          }
-
-          async function fetchOidcToken() {
-            const requestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
-            const requestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
-            const audience = encodeURIComponent(process.env.OPS_GITHUB_OIDC_AUDIENCE || '4teen-ops-runner');
-
-            if (!requestUrl || !requestToken) {
-              throw new Error('GitHub OIDC request metadata is missing');
-            }
-
-            const separator = requestUrl.includes('?') ? '&' : '?';
-            const response = await fetch(`${requestUrl}${separator}audience=${audience}`, {
-              headers: {
-                Authorization: `Bearer ${requestToken}`
-              }
-            });
-
-            const payload = await readJson(response);
-            if (!response.ok || !payload?.value) {
-              throw new Error(payload?.message || `Failed to fetch OIDC token (${response.status})`);
-            }
-
-            return payload.value;
-          }
-
-          async function main() {
-            const baseUrl = String(process.env.OPS_EXPORT_BASE_URL || 'https://fourteen-wallet-api-7af291023d36.herokuapp.com').replace(/\/+$/, '');
-            const githubEnvPath = process.env.GITHUB_ENV;
-            if (!githubEnvPath) {
-              throw new Error('GITHUB_ENV is missing');
-            }
-
-            const oidcToken = await fetchOidcToken();
-            const response = await fetch(`${baseUrl}/ops/blog-daily-publish-config`, {
-              headers: {
-                Authorization: `Bearer ${oidcToken}`,
-                Accept: 'application/json'
-              }
-            });
-
-            const payload = await readJson(response);
-            if (!response.ok || payload?.ok === false || !payload?.result) {
-              throw new Error(payload?.error || `Ops control plane returned status ${response.status}`);
-            }
-
-            const lines = [];
-            const mappings = {
-              DATABASE_URL: payload.result.databaseUrl,
-              BLOG_DATABASE_URL: payload.result.blogDatabaseUrl,
-              OPENAI_API_KEY: payload.result.openAiApiKey,
-              OPENAI_ORG_ID: payload.result.openAiOrgId,
-              OPENAI_PROJECT_ID: payload.result.openAiProjectId,
-              CLOUDFLARE_API_TOKEN: payload.result.cloudflareApiToken,
-              DAILY_DIGEST_FEED_URL: payload.result.feedUrl,
-              DAILY_DIGEST_WRITER_MODEL: payload.result.writerModel,
-              DAILY_DIGEST_WRITER_EFFORT: payload.result.writerEffort,
-              DAILY_DIGEST_TRIAGE_MODEL: payload.result.triageModel,
-              DAILY_DIGEST_ANALYSIS_MODEL: payload.result.analysisModel,
-              DAILY_DIGEST_METADATA_MODEL: payload.result.metadataModel,
-              DAILY_DIGEST_IMAGE_MODE: payload.result.imageMode,
-              DAILY_DIGEST_SCAN_ARTICLES: payload.result.scanArticles,
-              DAILY_DIGEST_DEEP_ANALYSIS_ARTICLES: payload.result.deepAnalysisArticles,
-              DAILY_DIGEST_MAX_ARTICLES: payload.result.maxArticles,
-              DAILY_DIGEST_LOOKBACK_HOURS: payload.result.lookbackHours,
-              DAILY_DIGEST_SIGNATURE: payload.result.signature
-            };
-
-            const maskedKeys = new Set([
-              'DATABASE_URL',
-              'BLOG_DATABASE_URL',
-              'OPENAI_API_KEY',
-              'OPENAI_ORG_ID',
-              'OPENAI_PROJECT_ID',
-              'CLOUDFLARE_API_TOKEN'
-            ]);
-
-            for (const [key, value] of Object.entries(mappings)) {
-              if (typeof value === 'string' && value.trim()) {
-                const normalized = value.trim();
-                if (maskedKeys.has(key)) {
-                  process.stdout.write(`::add-mask::${normalized}\n`);
-                }
-                lines.push(`${key}=${normalized}`);
-              }
-            }
-
-            fs.appendFileSync(githubEnvPath, `${lines.join('\n')}\n`);
-          }
-
-          main().catch((error) => {
-            console.error(error instanceof Error ? error.message : String(error));
-            process.exit(1);
-          });
-          NODE
-            then
-              exit 0
-            fi
-
-            if [ "${attempt}" -ge "${attempts}" ]; then
-              echo "::error::Failed to fetch daily blog automation config after ${attempts} attempts"
-              exit 1
-            fi
-
-            echo "Ops config fetch attempt ${attempt}/${attempts} failed; retrying in ${delay_seconds}s..."
-            sleep "${delay_seconds}"
-          done
-
       - name: Install dependencies
-        shell: bash
         run: |
-          set -euo pipefail
           corepack enable
           pnpm install --frozen-lockfile
-
-      - name: Validate required automation secrets
+      - name: Test fixture and run credential-free feed smoke
         shell: bash
         run: |
           set -euo pipefail
+          node --test scripts/blog-automation/daily-digest-runner.test.mjs
+          export DAILY_DIGEST_RESULT_PATH="$RUNNER_TEMP/daily-blog-smoke.json"
+          node scripts/blog-automation/daily-digest-runner.mjs --dry-run
+          jq -e '.status == "dry-run" and .databaseSync == "skipped" and .skippedDeploy and .pipelineMode == "fallback"' "$DAILY_DIGEST_RESULT_PATH" >/dev/null
+          test -z "$(git status --porcelain)"
 
-          missing=()
-          required_vars=(
-            DATABASE_URL
-            OPENAI_API_KEY
-            CLOUDFLARE_API_TOKEN
-          )
-
-          for var_name in "${required_vars[@]}"; do
-            if [ -z "${!var_name:-}" ]; then
-              missing+=("${var_name}")
-            fi
-          done
-
-          if [ "${#missing[@]}" -gt 0 ]; then
-            echo "::error::Missing required GitHub Actions secrets: ${missing[*]}"
-            exit 1
-          fi
-
-      - name: Apply event overrides
+  prepare-draft:
+    if: >-
+      github.repository == 'info14fourteen-creator/4teen-website' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      vars.WEBSITE_DIGEST_ENABLED == 'true' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.prepare_draft == true))
+    environment: website-digest
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Generate a snapshot-only draft
+        id: draft
         shell: bash
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           set -euo pipefail
-
-          echo "DAILY_DIGEST_RESULT_PATH=${RUNNER_TEMP}/daily-blog-result.json" >> "${GITHUB_ENV}"
-
-          node - <<'NODE'
-          const fs = require('node:fs');
-
-          const eventName = process.env.GITHUB_EVENT_NAME ?? '';
-          const eventPath = process.env.GITHUB_EVENT_PATH ?? '';
-          const envPath = process.env.GITHUB_ENV;
-
-          const eventPayload = eventPath ? JSON.parse(fs.readFileSync(eventPath, 'utf8')) : {};
-          const clientPayload = eventName === 'repository_dispatch' ? (eventPayload.client_payload ?? {}) : {};
-          const inputs = eventName === 'workflow_dispatch' ? (eventPayload.inputs ?? {}) : {};
-
-          const envOverrides = new Map();
-
-          const setString = (envName, value) => {
-            if (typeof value === 'string' && value.trim()) {
-              envOverrides.set(envName, value.trim());
-            }
-          };
-
-          const setBoolean = (envName, value) => {
-            if (typeof value === 'boolean') {
-              envOverrides.set(envName, value ? 'true' : 'false');
-              return;
-            }
-
-            if (typeof value === 'string' && value.trim()) {
-              envOverrides.set(envName, value.trim().toLowerCase() === 'true' ? 'true' : 'false');
-            }
-          };
-
-          setString('DATABASE_URL', clientPayload.databaseUrl);
-          setString('BLOG_DATABASE_URL', clientPayload.blogDatabaseUrl);
-          setString('OPENAI_API_KEY', clientPayload.openAiApiKey);
-          setString('OPENAI_ORG_ID', clientPayload.openAiOrgId);
-          setString('OPENAI_PROJECT_ID', clientPayload.openAiProjectId);
-          setString('CLOUDFLARE_API_TOKEN', clientPayload.cloudflareApiToken);
-          setString('DAILY_DIGEST_FEED_URL', clientPayload.feedUrl);
-          setString('DAILY_DIGEST_WRITER_MODEL', clientPayload.writerModel);
-          setString('DAILY_DIGEST_WRITER_EFFORT', clientPayload.writerEffort);
-          setString('DAILY_DIGEST_TRIAGE_MODEL', clientPayload.triageModel);
-          setString('DAILY_DIGEST_ANALYSIS_MODEL', clientPayload.analysisModel);
-          setString('DAILY_DIGEST_METADATA_MODEL', clientPayload.metadataModel);
-          setString('DAILY_DIGEST_IMAGE_MODE', clientPayload.imageMode);
-          setString('DAILY_DIGEST_SCAN_ARTICLES', clientPayload.scanArticles);
-          setString('DAILY_DIGEST_DEEP_ANALYSIS_ARTICLES', clientPayload.deepAnalysisArticles);
-          setString('DAILY_DIGEST_MAX_ARTICLES', clientPayload.maxArticles);
-          setString('DAILY_DIGEST_LOOKBACK_HOURS', clientPayload.lookbackHours);
-          setString('DAILY_DIGEST_SIGNATURE', clientPayload.signature);
-          setString('DAILY_DIGEST_EVENT_RUN_DATE', clientPayload.runDate);
-          setBoolean('DAILY_DIGEST_EVENT_FORCE', clientPayload.force);
-          setBoolean('DAILY_DIGEST_EVENT_SKIP_DEPLOY', clientPayload.skipDeploy);
-
-          setString('DAILY_DIGEST_EVENT_RUN_DATE', inputs.run_date);
-          setBoolean('DAILY_DIGEST_EVENT_FORCE', inputs.force);
-          setBoolean('DAILY_DIGEST_EVENT_SKIP_DEPLOY', inputs.skip_deploy);
-
-          if (!envPath || envOverrides.size === 0) {
-            process.exit(0);
-          }
-
-          const lines = [];
-          for (const [key, value] of envOverrides.entries()) {
-            lines.push(`${key}=${value}`);
-          }
-
-          fs.appendFileSync(envPath, `${lines.join('\n')}\n`);
-          NODE
-
-      - name: Publish daily article
-        id: publish
-        if: github.event_name != 'push'
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          args=(--skip-notify)
-          skip_deploy_value="false"
-          attempts=3
-          delay_seconds=20
-
-          run_date="${DAILY_DIGEST_EVENT_RUN_DATE:-}"
-          if [ -n "${run_date}" ]; then
-            args+=(--date "${run_date}")
-          fi
-
-          force_flag="${DAILY_DIGEST_EVENT_FORCE:-false}"
-          if [ "${force_flag}" = "true" ]; then
-            args+=(--force)
-          fi
-
-          skip_deploy_flag="${DAILY_DIGEST_EVENT_SKIP_DEPLOY:-false}"
-          if [ "${skip_deploy_flag}" = "true" ]; then
-            args+=(--skip-deploy)
-            skip_deploy_value="true"
-          fi
-
-          for attempt in $(seq 1 "${attempts}"); do
-            if node scripts/blog-automation/daily-digest-runner.mjs "${args[@]}"; then
-              break
-            fi
-
-            if [ "${attempt}" -ge "${attempts}" ]; then
-              echo "Daily digest publish failed after ${attempts} attempts"
-              exit 1
-            fi
-
-            echo "Daily digest publish attempt ${attempt}/${attempts} failed; retrying in ${delay_seconds}s..."
-            sleep "${delay_seconds}"
-          done
-
-          echo "skip_deploy=${skip_deploy_value}" >> "$GITHUB_OUTPUT"
-
-      - name: Print publish result
-        if: always()
-        run: |
-          if [ -f "${DAILY_DIGEST_RESULT_PATH}" ]; then
-            cat "${DAILY_DIGEST_RESULT_PATH}"
-          else
-            echo "No publish result file found"
-          fi
-
-      - name: Skip publish on push validation runs
-        if: github.event_name == 'push'
-        run: echo "Push event validation complete; daily article publish skipped by design."
-
-      - name: Confirm deployed article is live
-        if: github.event_name != 'push' && steps.publish.outputs.skip_deploy != 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ ! -f "${DAILY_DIGEST_RESULT_PATH}" ]; then
-            echo "Publish result file is missing"
-            exit 1
-          fi
-
-          digest_url="$(node -e "const fs=require('fs'); const payload=JSON.parse(fs.readFileSync(process.env.DAILY_DIGEST_RESULT_PATH,'utf8')); if(!payload.digestUrl){process.exit(1)}; process.stdout.write(payload.digestUrl)")"
-
-          attempts=12
-          delay=10
-
-          for attempt in $(seq 1 "${attempts}"); do
-            body_file="$(mktemp)"
-            status_code="$(curl --silent --show-error --location --output "${body_file}" --write-out '%{http_code}' "${digest_url}")"
-
-            if [ "${status_code}" = "200" ] &&
-              ! grep -Fq 'NEXT_HTTP_ERROR_FALLBACK;404' "${body_file}" &&
-              ! grep -Fq 'id="__next_error__"' "${body_file}" &&
-              ! grep -Fq '<meta name="robots" content="noindex"' "${body_file}" &&
-              grep -Fq "<title>" "${body_file}"; then
-              rm -f "${body_file}"
-              echo "Digest is live: ${digest_url}"
-              exit 0
-            fi
-
-            rm -f "${body_file}"
-
-            if [ "${attempt}" -lt "${attempts}" ]; then
-              echo "Digest not live yet (status ${status_code}), retry ${attempt}/${attempts}..."
-              sleep "${delay}"
-            fi
-          done
-
-          echo "Digest did not become live after deploy: ${digest_url}"
-          exit 1
-
-      - name: Persist digest snapshot and assets
-        if: github.event_name != 'push' && success()
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ ! -f "${DAILY_DIGEST_RESULT_PATH}" ]; then
-            echo "Publish result file is missing"
-            exit 1
-          fi
-
-          slug="$(node -e "const fs=require('fs'); const payload=JSON.parse(fs.readFileSync(process.env.DAILY_DIGEST_RESULT_PATH,'utf8')); if(!payload.slug){process.exit(1)}; process.stdout.write(payload.slug)")"
-          run_date="$(node -e "const fs=require('fs'); const payload=JSON.parse(fs.readFileSync(process.env.DAILY_DIGEST_RESULT_PATH,'utf8')); if(!payload.runDate){process.exit(1)}; process.stdout.write(payload.runDate)")"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add scripts/blog-migration/out/content-table/blog-import.bundle.json
-          if [ -d "public/blog/digests/${run_date}/${slug}" ]; then
-            git add "public/blog/digests/${run_date}/${slug}"
-          fi
-
-          if git diff --cached --quiet; then
-            echo "No generated digest artifacts to commit"
+          export DAILY_DIGEST_RESULT_PATH="$RUNNER_TEMP/daily-blog-draft.json"
+          node scripts/blog-automation/daily-digest-runner.mjs --draft-dir "$RUNNER_TEMP/website-digest"
+          test -z "$(git status --porcelain)"
+          if jq -e '.status == "skipped"' "$DAILY_DIGEST_RESULT_PATH" >/dev/null; then
+            echo "Today's digest already exists; no artifact to review."
             exit 0
           fi
-
-          git commit -m "Persist daily digest artifacts for ${run_date} [skip ci]"
-
-          push_attempts=3
-          push_delay_seconds=10
-
-          for attempt in $(seq 1 "${push_attempts}"); do
-            git fetch origin main
-
-            if ! git pull --rebase origin main; then
-              git rebase --abort || true
-              echo "::error::Failed to rebase generated digest artifacts onto origin/main"
-              exit 1
-            fi
-
-            if git push origin HEAD:main; then
-              exit 0
-            fi
-
-            if [ "${attempt}" -ge "${push_attempts}" ]; then
-              echo "::error::Failed to push generated digest artifacts after ${push_attempts} attempts"
-              exit 1
-            fi
-
-            echo "Digest artifact push attempt ${attempt}/${push_attempts} failed; retrying in ${push_delay_seconds}s..."
-            sleep "${push_delay_seconds}"
-          done
+          jq -e '.status == "draft" and .databaseSync == "skipped" and .skippedDeploy and .pipelineMode == "ai"' "$DAILY_DIGEST_RESULT_PATH" >/dev/null
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Upload snapshot and new digest images for review
+        if: steps.draft.outputs.ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-digest-draft-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/website-digest/
+          if-no-files-found: error
+          retention-days: 7

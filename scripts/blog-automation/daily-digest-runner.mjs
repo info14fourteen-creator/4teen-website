@@ -1,27 +1,16 @@
-import nextEnv from "@next/env";
 import { load as loadCheerio } from "cheerio";
-import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import pg from "pg";
-
-const { loadEnvConfig } = nextEnv;
-loadEnvConfig(process.cwd());
-
-const { Pool } = pg;
 
 const ROOT_DIR = process.cwd();
 const AUTOMATION_DIR = path.join(ROOT_DIR, "scripts/blog-automation");
 const PROMPTS_DIR = path.join(AUTOMATION_DIR, "prompts");
 const CONFIG_PATH = path.join(AUTOMATION_DIR, "config/pipeline-spec.json");
-const SNAPSHOT_PATH = path.join(
-  ROOT_DIR,
-  "scripts/blog-migration/out/content-table/blog-import.bundle.json",
-);
-const SCHEMA_PATH = path.join(ROOT_DIR, "scripts/blog-migration/blog-schema.sql");
-const GENERATED_IMAGE_DIR = path.join(ROOT_DIR, "public/blog/digests");
+const SNAPSHOT_RELATIVE_PATH = "scripts/blog-migration/out/content-table/blog-import.bundle.json";
+const SNAPSHOT_PATH = path.join(ROOT_DIR, SNAPSHOT_RELATIVE_PATH);
+const GENERATED_IMAGE_DIR = "public/blog/digests";
 
 const DEFAULTS = {
   feedUrl: "https://rss.app/feeds/v1.1/tKryunfPwo68YKWa.json",
@@ -38,7 +27,6 @@ const DEFAULTS = {
   imageQuality: "medium",
   imageSize: "1536x1024",
   imageMode: "openai-generate",
-  adminChatId: "@fourteen_smm_managment",
   signature: "Stan At, 4teen Founder",
 };
 
@@ -87,10 +75,8 @@ function requireEnv(name) {
 function parseArgs(argv) {
   const args = {
     date: null,
+    draftDir: null,
     dryRun: false,
-    skipDeploy: false,
-    skipNotify: false,
-    force: false,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -108,24 +94,18 @@ function parseArgs(argv) {
       continue;
     }
 
-    if (current === "--skip-deploy") {
-      args.skipDeploy = true;
-      continue;
-    }
-
-    if (current === "--skip-notify") {
-      args.skipNotify = true;
-      continue;
-    }
-
-    if (current === "--force") {
-      args.force = true;
+    if (current === "--draft-dir" && next && !next.startsWith("-")) {
+      args.draftDir = path.resolve(next);
+      index += 1;
       continue;
     }
 
     throw new Error(`Unknown argument: ${current}`);
   }
 
+  if (Boolean(args.draftDir) === args.dryRun) {
+    throw new Error("Choose either --dry-run or --draft-dir (no mode can publish)");
+  }
   return args;
 }
 
@@ -1001,21 +981,6 @@ function buildFallbackSlug(runDate) {
   return `crypto-market-note-${runDate}`;
 }
 
-function extractTelegramTargetFromUrl(value) {
-  const safe = normalizeValue(value);
-  if (!safe) {
-    return "";
-  }
-
-  try {
-    const parsed = new URL(safe);
-    const target = parsed.pathname.replace(/^\/+/, "").replace(/\/+$/, "");
-    return target ? `@${target}` : "";
-  } catch {
-    return "";
-  }
-}
-
 function slugify(value) {
   return normalizeValue(value)
     .toLowerCase()
@@ -1337,13 +1302,13 @@ async function createAbstractFallbackImage(outputPath) {
     .toFile(outputPath);
 }
 
-async function createDigestImages({ sourceArticles, slug, runDate, metadata, rankedAnalyses }) {
+async function createDigestImages({ sourceArticles, slug, runDate, metadata, rankedAnalyses, draftDir }) {
   const mode = getEnv("DAILY_DIGEST_IMAGE_MODE", DEFAULTS.imageMode);
   const imageModel = getEnv("DAILY_DIGEST_IMAGE_MODEL", DEFAULTS.imageModel);
   const imageQuality = getEnv("DAILY_DIGEST_IMAGE_QUALITY", DEFAULTS.imageQuality);
   const imageSize = getEnv("DAILY_DIGEST_IMAGE_SIZE", DEFAULTS.imageSize);
   const todayPath = runDate;
-  const outputDirectory = path.join(GENERATED_IMAGE_DIR, todayPath, slug);
+  const outputDirectory = path.join(draftDir, GENERATED_IMAGE_DIR, todayPath, slug);
   const imagePrompts = buildDigestImageConcepts(metadata, rankedAnalyses);
 
   await ensureDir(outputDirectory);
@@ -1359,51 +1324,34 @@ async function createDigestImages({ sourceArticles, slug, runDate, metadata, ran
 
     let generationMode = mode;
 
-    try {
-      if (mode === "openai-generate" || mode === "auto") {
-        await createOpenAiGeneratedImage({
-          outputPath: absolutePath,
-          prompt,
-          model: imageModel,
-          quality: imageQuality,
-          size: imageSize,
-        });
-        generationMode = "openai-generate";
-      } else if ((mode === "openai-remix" || mode === "source-remix") && sourceArticle?.source_image_url) {
-        const { buffer, mimeType } = await fetchBuffer(sourceArticle.source_image_url);
-        await createOpenAiRemixImage({
-          outputPath: absolutePath,
-          prompt: buildImagePrompt(sourceArticle.title),
-          sourceBuffer: buffer,
-          sourceMimeType: mimeType,
-          model: imageModel,
-          quality: imageQuality,
-          size: imageSize,
-        });
-        generationMode = "openai-remix";
-      } else if (mode === "brand-overlay" && sourceArticle?.source_image_url) {
-        const { buffer } = await fetchBuffer(sourceArticle.source_image_url);
-        await createBrandedFallbackImage(buffer, absolutePath);
-        generationMode = "brand-overlay";
-      } else {
-        await createAbstractFallbackImage(absolutePath);
-        generationMode = "abstract-fallback";
-      }
-    } catch (error) {
-      console.warn(`Image generation failed for digest visual ${index + 1}, using fallback: ${error.message}`);
-      if (sourceArticle?.source_image_url) {
-        try {
-          const { buffer } = await fetchBuffer(sourceArticle.source_image_url);
-          await createBrandedFallbackImage(buffer, absolutePath);
-          generationMode = "brand-overlay";
-        } catch {
-          await createAbstractFallbackImage(absolutePath);
-          generationMode = "abstract-fallback";
-        }
-      } else {
-        await createAbstractFallbackImage(absolutePath);
-        generationMode = "abstract-fallback";
-      }
+    if (mode === "openai-generate" || mode === "auto") {
+      await createOpenAiGeneratedImage({
+        outputPath: absolutePath,
+        prompt,
+        model: imageModel,
+        quality: imageQuality,
+        size: imageSize,
+      });
+      generationMode = "openai-generate";
+    } else if ((mode === "openai-remix" || mode === "source-remix") && sourceArticle?.source_image_url) {
+      const { buffer, mimeType } = await fetchBuffer(sourceArticle.source_image_url);
+      await createOpenAiRemixImage({
+        outputPath: absolutePath,
+        prompt: buildImagePrompt(sourceArticle.title),
+        sourceBuffer: buffer,
+        sourceMimeType: mimeType,
+        model: imageModel,
+        quality: imageQuality,
+        size: imageSize,
+      });
+      generationMode = "openai-remix";
+    } else if (mode === "brand-overlay" && sourceArticle?.source_image_url) {
+      const { buffer } = await fetchBuffer(sourceArticle.source_image_url);
+      await createBrandedFallbackImage(buffer, absolutePath);
+      generationMode = "brand-overlay";
+    } else {
+      await createAbstractFallbackImage(absolutePath);
+      generationMode = "abstract-fallback";
     }
 
     imageOutputs.push({
@@ -1419,163 +1367,16 @@ async function createDigestImages({ sourceArticles, slug, runDate, metadata, ran
   return imageOutputs;
 }
 
-async function ensureBlogSchema(pool) {
-  const schema = await fs.readFile(SCHEMA_PATH, "utf8");
-  await pool.query(schema);
-}
-
-async function upsertMediaAsset(client, asset) {
-  const storageKey = asset.storageKey;
-  const existing = await client.query(
-    `select id from media_assets where storage_key = $1 limit 1`,
-    [storageKey],
-  );
-
-  if (existing.rows[0]?.id) {
-    const updated = await client.query(
-      `
-        update media_assets
-        set
-          public_url = $2,
-          alt_text = $3,
-          updated_at = now()
-        where id = $1
-        returning id
-      `,
-      [existing.rows[0].id, asset.publicUrl, asset.altText],
-    );
-
-    return updated.rows[0].id;
-  }
-
-  const inserted = await client.query(
-    `
-      insert into media_assets (
-        storage_provider,
-        variant,
-        storage_key,
-        public_url,
-        alt_text
-      )
-      values ($1, $2, $3, $4, $5)
-      returning id
-    `,
-    ["external", asset.variant, storageKey, asset.publicUrl, asset.altText],
-  );
-
-  return inserted.rows[0].id;
-}
-
-async function upsertBlogPost(client, payload) {
-  const existing = await client.query(
-    `select id from blog_posts where legacy_source_id = $1 limit 1`,
-    [payload.legacySourceId],
-  );
-
-  if (existing.rows[0]?.id) {
-    const updated = await client.query(
-      `
-        update blog_posts
-        set
-          locale = $2,
-          slug = $3,
-          title = $4,
-          excerpt = $5,
-          content_markdown = $6,
-          status = $7,
-          published_at = $8,
-          cover_media_id = $9,
-          seo_title = $10,
-          seo_description = $11,
-          source_url = $12,
-          source_payload = $13::jsonb,
-          updated_at = now()
-        where id = $1
-        returning id
-      `,
-      [
-        existing.rows[0].id,
-        payload.locale,
-        payload.slug,
-        payload.title,
-        payload.excerpt,
-        payload.contentMarkdown,
-        payload.status,
-        payload.publishedAt,
-        payload.coverMediaId,
-        payload.seoTitle,
-        payload.seoDescription,
-        payload.sourceUrl,
-        JSON.stringify(payload.sourcePayload),
-      ],
-    );
-
-    return updated.rows[0].id;
-  }
-
-  const inserted = await client.query(
-    `
-      insert into blog_posts (
-        legacy_source_id,
-        locale,
-        slug,
-        title,
-        excerpt,
-        content_markdown,
-        status,
-        published_at,
-        cover_media_id,
-        seo_title,
-        seo_description,
-        source_url,
-        source_payload
-      )
-      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb)
-      returning id
-    `,
-    [
-      payload.legacySourceId,
-      payload.locale,
-      payload.slug,
-      payload.title,
-      payload.excerpt,
-      payload.contentMarkdown,
-      payload.status,
-      payload.publishedAt,
-      payload.coverMediaId,
-      payload.seoTitle,
-      payload.seoDescription,
-      payload.sourceUrl,
-      JSON.stringify(payload.sourcePayload),
-    ],
-  );
-
-  return inserted.rows[0].id;
-}
-
-async function syncPostMedia(client, postId, mediaIds) {
-  await client.query(`delete from blog_post_media where post_id = $1`, [postId]);
-
-  for (const media of mediaIds) {
-    await client.query(
-      `
-        insert into blog_post_media (
-          post_id,
-          media_id,
-          usage,
-          sort_order
-        )
-        values ($1, $2, $3, $4)
-      `,
-      [postId, media.id, media.usage, media.sortOrder],
-    );
-  }
-}
-
-async function updateSnapshotFile(postRecord) {
+async function updateSnapshotFile(postRecord, draftDir) {
   logStage("Updating blog snapshot", postRecord.slug);
   const snapshot = await readJsonFile(SNAPSHOT_PATH);
   const posts = Array.isArray(snapshot.posts) ? snapshot.posts : [];
+  if (posts.some((post) =>
+    post.legacyId === postRecord.legacyId ||
+    (post.locale === postRecord.locale && post.slug === postRecord.slug)
+  )) {
+    throw new Error("Draft would replace an existing post; review the date and slug before retrying");
+  }
 
   const nextPosts = posts.filter(
     (post) =>
@@ -1605,77 +1406,22 @@ async function updateSnapshotFile(postRecord) {
     }, 0),
   };
 
-  await fs.writeFile(SNAPSHOT_PATH, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
+  const outputPath = path.join(draftDir, SNAPSHOT_RELATIVE_PATH);
+  await fs.mkdir(path.dirname(outputPath), { recursive: true });
+  await fs.writeFile(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
   logStage("Blog snapshot updated", `${snapshot.posts.length} posts`);
 }
 
-function runCommand(command, args, options = {}) {
-  const printable = [command, ...args].join(" ");
-  console.log(`$ ${printable}`);
-  return execFileSync(command, args, {
-    cwd: options.cwd || ROOT_DIR,
-    stdio: options.stdio || "pipe",
-    encoding: "utf8",
-    env: {
-      ...process.env,
-      ...(options.env || {}),
-    },
-  });
-}
-
-function deploySite() {
-  logStage("Deploying site");
-  return runCommand("pnpm", ["cf:deploy"], {
-    stdio: "inherit",
-  });
-}
-
-async function notifyAdminBot(message) {
-  logStage("Sending admin bot notification");
-  const token = getEnv("ADMIN_TELEGRAM_BOT_TOKEN", getEnv("TELEGRAM_BOT_TOKEN"));
-  if (!token) {
-    console.warn("Skipping Telegram notification because no Telegram bot token is available");
-    return;
-  }
-
-  const fallbackChatFromUrl = extractTelegramTargetFromUrl(getEnv("TELEGRAM_GROUP_URL"));
-  const chatId = getEnv(
-    "BLOG_ADMIN_CHAT_ID",
-    getEnv("DIGEST_ADMIN_CHAT_ID", fallbackChatFromUrl || DEFAULTS.adminChatId),
-  );
-
-  const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: message,
-      disable_web_page_preview: false,
-    }),
-  });
-
-  if (!response.ok) {
-    const payload = await response.text().catch(() => "");
-    throw new Error(`Telegram notification failed: ${response.status} ${payload}`);
-  }
-
-  logStage("Admin bot notification sent");
-}
-
-async function publishDigest({
-  analyses,
+async function prepareDigest({
   args,
   digestMarkdown,
-  fallbackReason = "",
   images,
   metadata,
   pipelineMode = "ai",
   runDate,
   selectedArticles,
 }) {
-  logStage("Publishing digest", metadata.title);
+  logStage("Preparing digest candidate", metadata.title);
   const legacySourceId = buildDigestLegacyId(runDate);
   const siteSlug = slugify(metadata.slug || metadata.title || buildFallbackSlug(runDate));
   const publishedAt = new Date().toISOString();
@@ -1699,18 +1445,6 @@ async function publishDigest({
     latest_flag: "1",
   };
 
-  const sourcePayload = {
-    sourceColumns,
-    sourceFeedUrl: DEFAULTS.feedUrl,
-    digestMode: "daily_digest",
-    pipelineMode,
-    fallbackReason,
-    digestDate: runDate,
-    articleIds: analyses.map((item) => item.article_id),
-    articleUrls: selectedArticles.map((item) => item.url),
-    analyses,
-  };
-
   const snapshotPost = {
     legacyId: legacySourceId,
     locale: DEFAULTS.locale,
@@ -1731,121 +1465,35 @@ async function publishDigest({
   };
 
   const digestUrl = `https://4teen.me/blog/${siteSlug}`;
-  let databaseSync = "skipped";
-
-  if (args.dryRun) {
-    logStage("Dry run complete", "skipped DB/snapshot/deploy/notify");
-    return {
-      digestUrl,
-      slug: siteSlug,
-      legacySourceId,
-      publishedAt,
-      snapshotPost,
-      databaseSync,
-    };
-  }
-
-  await updateSnapshotFile(snapshotPost);
-
-  if (!args.skipDeploy) {
-    deploySite();
-  }
-
-  const databaseUrl = getEnv("BLOG_DATABASE_URL", getEnv("DATABASE_URL"));
-  if (!databaseUrl) {
-    console.warn("Skipping Postgres sync because DATABASE_URL and BLOG_DATABASE_URL are missing");
+  if (args.draftDir) {
+    await updateSnapshotFile(snapshotPost, args.draftDir);
   } else {
-    const pool = new Pool({
-      connectionString: databaseUrl,
-      ssl: getEnv("PGSSL_DISABLE") === "1" ? false : { rejectUnauthorized: false },
-      max: 4,
-    });
-
-    try {
-      logStage("Ensuring blog schema");
-      await ensureBlogSchema(pool);
-      const client = await pool.connect();
-
-      try {
-        logStage("Writing digest to Postgres");
-        await client.query("begin");
-
-        const mediaIds = [];
-        for (const [index, image] of images.entries()) {
-          const mediaId = await upsertMediaAsset(client, {
-            storageKey: `daily-digest/${runDate}/${siteSlug}-${index + 1}.jpg`,
-            publicUrl: image.publicUrl,
-            altText: metadata.title,
-            variant: index === 0 ? "cover-16x9" : index === 1 ? "social-9x16" : "thumb-1x1",
-          });
-
-          mediaIds.push({
-            id: mediaId,
-            sortOrder: index,
-            usage: index === 0 ? "cover" : "gallery",
-          });
-        }
-
-        const postId = await upsertBlogPost(client, {
-          legacySourceId,
-          locale: DEFAULTS.locale,
-          slug: siteSlug,
-          title: metadata.title,
-          excerpt: metadata.excerpt,
-          contentMarkdown: digestMarkdown,
-          status: "published",
-          publishedAt,
-          coverMediaId: mediaIds[0]?.id || null,
-          seoTitle: metadata.seo_title,
-          seoDescription: metadata.seo_description,
-          sourceUrl,
-          sourcePayload,
-        });
-
-        await syncPostMedia(client, postId, mediaIds);
-        await client.query("commit");
-        databaseSync = "ok";
-        logStage("Postgres write complete", siteSlug);
-      } catch (error) {
-        await client.query("rollback");
-        databaseSync = "failed";
-        console.warn(`Postgres sync failed after deploy: ${error.message}`);
-      } finally {
-        client.release();
-      }
-    } finally {
-      await pool.end();
-    }
+    logStage("Dry run complete", "skipped image, snapshot, deploy and notification writes");
   }
-
-  if (!args.skipNotify) {
-    try {
-      const modeSuffix =
-        pipelineMode === "fallback" && fallbackReason
-          ? `\nMode: fallback\nReason: ${fallbackReason}`
-          : pipelineMode === "fallback"
-            ? "\nMode: fallback"
-            : "";
-      await notifyAdminBot(`Daily digest published successfully:\n${digestUrl}${modeSuffix}`);
-    } catch (error) {
-      console.warn(`Admin bot success notification failed: ${error.message}`);
-    }
-  }
-
-  return {
-    digestUrl,
-    slug: siteSlug,
-    legacySourceId,
-    publishedAt,
-    databaseSync,
-    pipelineMode,
-  };
+  return { digestUrl, slug: siteSlug, publishedAt, pipelineMode };
 }
 
 async function run() {
   const args = parseArgs(process.argv.slice(2));
-  const config = await loadConfig();
   const runDate = args.date || new Date().toISOString().slice(0, 10);
+  const date = new Date(`${runDate}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(runDate) || !Number.isFinite(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== runDate) {
+    throw new Error("Invalid digest date; use a real UTC date in YYYY-MM-DD format");
+  }
+  if (args.draftDir) {
+    const snapshot = await readJsonFile(SNAPSHOT_PATH);
+    if (!Array.isArray(snapshot.posts)) {
+      throw new Error("Blog snapshot must contain a posts array");
+    }
+    if (snapshot.posts.some((post) => post.legacyId === buildDigestLegacyId(runDate))) {
+      logStage("Draft skipped: date already exists in the snapshot", runDate);
+      await writeRunResult("skipped", { ok: true, runDate });
+      return;
+    }
+    requireEnv("OPENAI_API_KEY");
+  }
+  const config = await loadConfig();
   const feedUrl = getEnv("DAILY_DIGEST_FEED_URL", config.feedUrl || DEFAULTS.feedUrl);
   const lookbackHours = Number(getEnv("DAILY_DIGEST_LOOKBACK_HOURS", String(DEFAULTS.lookbackHours)));
   const maxArticles = Number(getEnv("DAILY_DIGEST_MAX_ARTICLES", String(DEFAULTS.maxArticles)));
@@ -1858,8 +1506,6 @@ async function run() {
   const writerModel = getEnv("DAILY_DIGEST_WRITER_MODEL", DEFAULTS.writerModel);
   const metadataModel = getEnv("DAILY_DIGEST_METADATA_MODEL", DEFAULTS.metadataModel);
   const writerEffort = getEnv("DAILY_DIGEST_WRITER_EFFORT", "high");
-  const allowFallback =
-    getEnv("DAILY_DIGEST_ALLOW_FALLBACK", "1").toLowerCase() !== "0";
   const signature = getEnv("DAILY_DIGEST_SIGNATURE", config.contentStrategy?.signature || DEFAULTS.signature);
 
   logStage("Digest run started", `date=${runDate} dryRun=${args.dryRun ? "yes" : "no"}`);
@@ -1891,11 +1537,7 @@ async function run() {
   }
 
   if (windowItems.length === 0) {
-    const message = `Daily digest failed: no RSS items found for ${runDate}, even after fallback.`;
-    if (!args.skipNotify) {
-      await notifyAdminBot(message).catch(() => {});
-    }
-    throw new Error(message);
+    throw new Error(`No RSS items found for ${runDate}, even after fallback`);
   }
 
   const articles = [];
@@ -1912,7 +1554,7 @@ async function run() {
   let imageSourceArticles = [];
   let publishSourceArticles = [];
 
-  try {
+  if (!args.dryRun) {
     const triagePrompt = await loadPrompt("article-triage-bot.md");
     const triageCards = [];
     for (const [index, article] of articles.entries()) {
@@ -1992,14 +1634,10 @@ async function run() {
       .filter(Boolean)
       .slice(0, 3);
     publishSourceArticles = deepAnalysisCandidates;
-  } catch (error) {
-    if (!allowFallback) {
-      throw error;
-    }
-
+  } else {
     pipelineMode = "fallback";
-    fallbackReason = truncateAtWord(error.message || "AI pipeline failed", 180);
-    logStage("Falling back to deterministic digest", fallbackReason);
+    fallbackReason = "No-publish smoke uses the deterministic pipeline";
+    logStage("Running deterministic digest", fallbackReason);
 
     const fallbackPackage = buildFallbackDigestPackage({
       articles,
@@ -2020,20 +1658,23 @@ async function run() {
     publishSourceArticles = fallbackPackage.selectedArticles;
   }
 
+  if (args.draftDir) {
+    // A fresh directory keeps old files and symlinks out of the review artifact.
+    await fs.mkdir(args.draftDir);
+  }
   logStage("Selected image sources", `${imageSourceArticles.length} articles`);
-  const images = await createDigestImages({
+  const images = args.dryRun ? [] : await createDigestImages({
     sourceArticles: imageSourceArticles,
-    slug: metadata.slug,
+    slug: slugify(metadata.slug || metadata.title || buildFallbackSlug(runDate)),
     runDate,
     metadata,
     rankedAnalyses,
+    draftDir: args.draftDir,
   });
 
-  const publishResult = await publishDigest({
-    analyses: rankedAnalyses,
+  const publishResult = await prepareDigest({
     args,
     digestMarkdown,
-    fallbackReason,
     images,
     metadata,
     pipelineMode,
@@ -2056,17 +1697,17 @@ async function run() {
     ),
   );
 
-  await writeRunResult("ok", {
+  await writeRunResult(args.dryRun ? "dry-run" : "draft", {
     ok: true,
     digestUrl: publishResult.digestUrl,
     slug: publishResult.slug,
     sourceArticles: publishSourceArticles.length,
     publishedAt: publishResult.publishedAt,
-    databaseSync: publishResult.databaseSync,
+    databaseSync: "skipped",
     pipelineMode: publishResult.pipelineMode,
     fallbackReason,
     runDate,
-    skippedDeploy: args.skipDeploy,
+    skippedDeploy: true,
     dryRun: args.dryRun,
   });
 }
@@ -2081,14 +1722,6 @@ run().catch(async (error) => {
   }).catch((writeError) => {
     console.error(`Result file write failed: ${writeError.message}`);
   });
-
-  try {
-    if (!process.argv.includes("--skip-notify")) {
-      await notifyAdminBot(message);
-    }
-  } catch (notifyError) {
-    console.error(`Admin bot notification failed: ${notifyError.message}`);
-  }
 
   process.exitCode = 1;
 });

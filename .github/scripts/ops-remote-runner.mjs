@@ -139,11 +139,6 @@ async function fetchRequestWorkOrder(requestId) {
   return payload?.item || null;
 }
 
-async function fetchRunnerConfig(requestId) {
-  const payload = await requestControl(`/ops/execution-requests/${encodeURIComponent(requestId)}/runner-config`);
-  return payload?.result || null;
-}
-
 async function requestServerApplyPlan(requestId, fileSnapshots) {
   const payload = await requestControl(`/ops/execution-requests/${encodeURIComponent(requestId)}/apply-plan`, {
     method: 'POST',
@@ -424,37 +419,11 @@ async function processPublish(request) {
   };
 }
 
-async function processDeploy(request) {
-  const config = await fetchRunnerConfig(request.id);
-  if (!config?.cloudflare?.configured || !normalizeValue(config?.cloudflare?.apiToken)) {
-    return {
-      status: 'blocked',
-      summary: 'Cloudflare deploy credentials are not configured',
-      resultMessage: 'Control plane did not provide a usable Cloudflare deploy config for website.'
-    };
-  }
-
-  const branchName = `codex/ops-task-${Number(request.task_id || 0)}`;
-  if (!remoteBranchExists(branchName)) {
-    return {
-      status: 'blocked',
-      summary: 'Branch is not available for deploy step',
-      resultMessage: `Remote branch ${branchName} does not exist yet. Run apply first.`
-    };
-  }
-
-  ensureTaskBranch(branchName);
-  run('pnpm', ['install', '--frozen-lockfile']);
-  run('pnpm', ['cf:deploy'], {
-    env: {
-      CLOUDFLARE_API_TOKEN: normalizeValue(config?.cloudflare?.apiToken)
-    }
-  });
-
+function processDeploy() {
   return {
-    status: 'done',
-    summary: 'Website deploy completed',
-    resultMessage: `Deployed branch ${branchName} to Cloudflare Workers.`
+    status: 'blocked',
+    summary: 'Task branches are not deployable',
+    resultMessage: 'Merge the reviewed changes into protected main, then use the approved Deploy Website workflow.'
   };
 }
 
@@ -462,7 +431,7 @@ async function processRestart() {
   return {
     status: 'blocked',
     summary: 'Website restart is not a supported action',
-    resultMessage: 'Cloudflare Worker deploys do not have a separate restart step. Use deploy instead.'
+    resultMessage: 'Cloudflare Workers do not have a separate restart step. Use the approved Deploy Website workflow for releases.'
   };
 }
 
@@ -486,7 +455,7 @@ async function main() {
     } else if (request.action_type === 'publish') {
       result = await processPublish(request);
     } else if (request.action_type === 'deploy') {
-      result = await processDeploy(request);
+      result = processDeploy();
     } else if (request.action_type === 'restart') {
       result = await processRestart(request);
     } else {
