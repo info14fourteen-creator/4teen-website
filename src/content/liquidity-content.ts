@@ -161,7 +161,7 @@ const liquidityContentEn: LiquidityPageContent = {
     stats: {
       controllerBalance: {
         label: "Controller Balance",
-        meta: "TRX currently waiting inside FourteenLiquidityController.",
+        meta: "TRX currently waiting inside FourteenLiquidityReserve.",
       },
       nextRelease: {
         label: "Next Release",
@@ -182,9 +182,9 @@ const liquidityContentEn: LiquidityPageContent = {
   sections: {
     publicRoute: {
       eyebrow: "Public Route",
-      title: "Automation is configured. Public execution still belongs to the wallet.",
+      title: "The wallet can trigger both liquidity routes in one transaction.",
       intro:
-        "The wallet app already carries the automation path, but the more important message is broader than that: this route is still public. A signing wallet can wake the bootstrapper when the contract conditions are already satisfied.",
+        "After 06:00 UTC, any signing wallet can call the bootstrapper if the reserve and the selected DEX routes pass their on-chain checks.",
       mainCard: {
         eyebrow: "Public Liquidity Controller",
         title: "Any wallet can wake the route. The controller still decides whether liquidity actually moves.",
@@ -199,9 +199,9 @@ const liquidityContentEn: LiquidityPageContent = {
       cards: [
         {
           eyebrow: "Automation",
-          title: "The wallet repo already wires the wake-up path",
+          title: "The wallet exposes one liquidity trigger",
           text:
-            "The mobile flow exposes the liquidity trigger and the automation helper together. That makes the scheduler visible, but it does not turn the scheduler into a hidden operator.",
+            "The wallet calls bootstrapAndExecute() on the new bootstrapper. A failed route does not undo the other route.",
         },
         {
           eyebrow: "Manual trigger",
@@ -244,16 +244,16 @@ const liquidityContentEn: LiquidityPageContent = {
       eyebrow: "Trigger Model",
       title: "What actually happens when someone taps Trigger Liquidity",
       intro:
-        "The route is simple when stated honestly: first the bootstrapper checks the day gate and tops up executor inventory, then the controller releases TRX, then the two market paths receive their split.",
+        "The reserve allocates 6.43% of its balance for the UTC day. The bootstrapper attempts JustMoney and SunSwap V4 separately in one transaction.",
       mainCard: {
         eyebrow: "bootstrapAndExecute()",
         title: "The trigger path is public, resource-aware, and still ruled by contracts.",
         text:
           "This is not a fake admin button. The wallet has to satisfy normal network conditions, and the route only continues if the same controller rules still pass at execution time.",
         bullets: [
-          "Step 1: bootstrapper checks the controller window and computes the allowed release size.",
-          "Step 2: bootstrapper tops up executor-side 4TEEN from FourteenVault before the market-side leg runs.",
-          "Step 3: controller executes the release and splits flow 50 / 50 across JustMoney and Sun.io V3.",
+          "Step 1: the reserve checks the 100 TRX threshold and allocates the daily budget.",
+          "Step 2: the bootstrapper obtains the required 4TEEN from FourteenVault for each route.",
+          "Step 3: the bootstrapper attempts both 50/50 routes. A failed route can be retried independently.",
         ],
       },
       cards: [
@@ -301,8 +301,8 @@ const liquidityContentEn: LiquidityPageContent = {
         text:
           "These 4TEEN balances should be read as reserve-side working inventory. They are not ordinary wallet balances and they should not be framed like freely circulating supply.",
         bullets: [
-          "Vault inventory is topped into the bootstrapper path before the controller executes.",
-          "JustMoney and Sun.io V3 receive prepared balances only when the route is valid.",
+          "The bootstrapper draws the 4TEEN needed for each route from FourteenVault.",
+          "JustMoney and SunSwap V4 receive prepared balances only when the route is valid.",
           "Reserve custody, controller TRX, and executor destinations are separate layers of the same engine.",
         ],
       },
@@ -315,7 +315,7 @@ const liquidityContentEn: LiquidityPageContent = {
         },
         {
           key: "sun",
-          title: "Sun.io V3 path",
+          title: "SunSwap V4 path",
           body:
             "Executor B takes the other half and routes it through the concentrated-liquidity path with its own prepared token side.",
         },
@@ -329,10 +329,10 @@ const liquidityContentEn: LiquidityPageContent = {
       body:
         "Jump straight from the story into the rails underneath it: the controller contract, bootstrapper route, executor contracts, and the wallet implementation that exposes both automation and manual trigger.",
       labels: {
-        controller: "FourteenLiquidityController",
+        controller: "FourteenLiquidityReserve",
         bootstrapper: "LiquidityBootstrapper",
         justMoney: "JustMoney executor",
-        sunV3: "Sun.io V3 executor",
+        sunV3: "SunSwap V4 executor",
         contractsRepo: "Contracts repository",
         walletRepo: "Wallet repository",
       },
@@ -376,7 +376,7 @@ const liquidityContentRu: LiquidityPageContent = {
     ctaNote:
       "Сайт служит слоем проверки. Кошелек исполняет ручной триггер, проверку ресурсов и подпись.",
     stats: {
-      controllerBalance: { label: "Баланс контроллера", meta: "TRX, который сейчас ожидает внутри FourteenLiquidityController." },
+      controllerBalance: { label: "Баланс контроллера", meta: "TRX, который сейчас ожидает внутри FourteenLiquidityReserve." },
       nextRelease: { label: "Следующий выпуск", meta: "Расчетный выпуск TRX, когда контрактное окно действительно." },
       triggerFloor: { label: "Порог триггера", meta: "Минимальный баланс контроллера для валидного исполнения." },
       cadence: { label: "Периодичность", meta: "Раз в UTC-день. Гейт задает контракт, а не автоматизация." },
@@ -388,7 +388,7 @@ const liquidityContentRu: LiquidityPageContent = {
     ...liquidityContentEn.sections,
     publicRoute: {
       eyebrow: "Публичный маршрут",
-      title: "Автоматизация настроена. Публичное исполнение все равно принадлежит кошельку.",
+      title: "Кошелёк может запустить обе ветки ликвидности одной транзакцией.",
       intro:
         "В приложении есть путь автоматизации, но главное шире: маршрут остается публичным. Кошелек с подписью может разбудить bootstrapper, когда контрактные условия уже выполнены.",
       mainCard: {
@@ -429,9 +429,9 @@ const liquidityContentRu: LiquidityPageContent = {
         text:
           "Это не декоративная админ-кнопка. Кошелек должен удовлетворить обычным сетевым условиям, а маршрут продолжается, только если правила контроллера снова проходят в момент исполнения.",
         bullets: [
-          "Шаг 1: bootstrapper проверяет окно контроллера и рассчитывает разрешенный выпуск.",
-          "Шаг 2: bootstrapper пополняет 4TEEN исполнителей из FourteenVault.",
-          "Шаг 3: контроллер исполняет выпуск и делит поток 50 / 50 между JustMoney и Sun.io V3.",
+          "Шаг 1: резерв проверяет порог 100 TRX и рассчитывает суточный бюджет.",
+          "Шаг 2: bootstrapper получает из FourteenVault нужные 4TEEN для каждой ветки.",
+          "Шаг 3: bootstrapper пробует обе ветки с долями 50 / 50. Неудавшуюся ветку можно повторить отдельно.",
         ],
       },
       cards: liquidityContentEn.sections.triggerModel.cards,
@@ -458,7 +458,7 @@ const liquidityContentUz: LiquidityPageContent = {
     rotatingLines: ["OMMAVIY TRIGGER. KONTRAKT GEYTI.", "AVTOMATLASHTIRISH YORDAM BERADI. KONTRAKTLAR HAL QILADI."],
     primaryCta: "Hamyon yo'nalishini ochish", secondaryCta: "So'nggi ijrolarga o'tish", ctaNote: "Sayt tekshiruv qatlami. Hamyon qo'lda trigger, resurs tekshiruvi va imzo uchun ishlatiladi.",
     stats: {
-      controllerBalance: { label: "Kontroller balansi", meta: "FourteenLiquidityController ichida kutayotgan TRX." },
+      controllerBalance: { label: "Kontroller balansi", meta: "FourteenLiquidityReserve ichida kutayotgan TRX." },
       nextRelease: { label: "Keyingi chiqarish", meta: "Kontrakt oynasi yaroqli bo'lganda hisoblangan TRX chiqarishi." },
       triggerFloor: { label: "Trigger chegarasi", meta: "Ijro yaroqli bo'lishi uchun minimal kontroller balansi." },
       cadence: { label: "Davriylik", meta: "Har UTC kunida bir marta. Geytni avtomatlashtirish emas, kontrakt belgilaydi." },
@@ -477,7 +477,7 @@ const liquidityContentUz: LiquidityPageContent = {
       eyebrow: "Kontrollerning jonli holati", title: "Kontroller hozir nima deydi", rows: { controllerBalance: "Kontroller balansi", latestFunding: "Oxirgi to'ldirish", latestFundingAt: "To'ldirish vaqti", lastExecute: "Oxirgi ijro", minBalance: "Min. balans", dailyRelease: "Kunlik chiqarish", split: "Maqsadli split", windowState: "Oyna holati", nextWindow: "Keyingi oyna", snapshotUpdated: "Snapshot yangilandi" }, valueLabels: { openNow: "Hozir ochiq", waitForThreshold: "To'ldirishni kutish" }, stateLabels: { ready: "Hozir tayyor", waiting: "Bugun allaqachon bajarilgan", threshold: "Chegaradan past" }, note: "Snapshot kontroller TRX, to'ldirish davri, chiqarish hajmi, chegara va vaqt geytini alohida ko'rsatadi.",
     },
     triggerModel: {
-      eyebrow: "Trigger modeli", title: "Kimdir Trigger Liquidity-ni bosganda nima bo'ladi", intro: "Bootstrapper kunlik geytni tekshiradi va ijro inventarini tayyorlaydi, kontroller TRX chiqaradi, so'ng ikki bozor yo'liga split beriladi.", mainCard: { eyebrow: "bootstrapAndExecute()", title: "Trigger yo'li ommaviy, resurslarni hisobga oladi va kontraktlarga bo'ysunadi.", text: "Bu soxta admin tugmasi emas. Hamyon normal tarmoq shartlarini qondirishi kerak va ijro paytida qoidalar yana o'tishi lozim.", bullets: ["1-qadam: ruxsat etilgan chiqarish hajmi hisoblanadi.", "2-qadam: FourteenVault-dan 4TEEN ijrochilariga tayyorlanadi.", "3-qadam: oqim JustMoney va Sun.io V3 o'rtasida 50 / 50 bo'linadi."] }, cards: liquidityContentEn.sections.triggerModel.cards, note: "Ommaviy trigger, ko'rinadigan rezerv tayyorlovi, qat'iy chiqarish qoidasi.",
+      eyebrow: "Trigger modeli", title: "Kimdir Trigger Liquidity-ni bosganda nima bo'ladi", intro: "Bootstrapper kunlik geytni tekshiradi va ijro inventarini tayyorlaydi, kontroller TRX chiqaradi, so'ng ikki bozor yo'liga split beriladi.", mainCard: { eyebrow: "bootstrapAndExecute()", title: "Trigger yo'li ommaviy, resurslarni hisobga oladi va kontraktlarga bo'ysunadi.", text: "Bu soxta admin tugmasi emas. Hamyon normal tarmoq shartlarini qondirishi kerak va ijro paytida qoidalar yana o'tishi lozim.", bullets: ["1-qadam: ruxsat etilgan chiqarish hajmi hisoblanadi.", "2-qadam: FourteenVault-dan 4TEEN ijrochilariga tayyorlanadi.", "3-qadam: oqim JustMoney va SunSwap V4 o'rtasida 50 / 50 bo'linadi."] }, cards: liquidityContentEn.sections.triggerModel.cards, note: "Ommaviy trigger, ko'rinadigan rezerv tayyorlovi, qat'iy chiqarish qoidasi.",
     },
     latestExecutions: { ...liquidityContentEn.sections.latestExecutions, eyebrow: "So'nggi ijrolar", title: "Jonli lentadagi tasdiqlangan likvidlik ijrolari", body: "Kompakt ro'yxat kontrollerning ishlayotganini ko'rsatadi.", headers: { total: "Jami chiqarilgan", split: "Split", happened: "Vaqt", day: "UTC kuni", source: "Manba" }, empty: "Tasdiqlangan LiquidityExecuted qatorlari hali ko'rinmayapti.", openTx: "Tx ochish", note: "Har qator tasdiqlangan LiquidityExecuted voqeasidan keladi." },
     cta: { eyebrow: "Keyingi qadam", title: "Yo'nalishni o'zingiz uyg'otmoqchi bo'lsangiz hamyonni oching", body: "Sayt holatni tekshiradi. Mobil hamyon resurslarni tekshiradi, bootstrapper-ni chaqiradi va geyi ochiq bo'lsa imzo qo'yadi.", openApp: "Ilovada likvidlikni ochish", openBuy: "Xaridni ochish" },

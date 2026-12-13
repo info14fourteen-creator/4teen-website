@@ -176,15 +176,15 @@ export function getSiteSearchEntries(
       keywords: ["controller", "ambassador", "dashboard", "withdraw rewards", "register"],
     },
     {
-      title: "FourteenLiquidityController",
-      href: "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ",
+      title: "FourteenLiquidityReserve",
+      href: "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV",
       meta: copy.meta.coreContract,
       kind: "external",
       keywords: ["liquidity controller", "execute liquidity", "release", "router"],
     },
     {
       title: "LiquidityBootstrapper",
-      href: "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc",
+      href: "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa",
       meta: copy.meta.liquidityContract,
       kind: "external",
       keywords: ["bootstrapper", "liquidity", "executor", "sun", "justmoney"],

@@ -863,7 +863,7 @@
           "text": "Крупнейшая доля перемещается в выделенную систему ликвидности. Время высвобождения, хранение резерва, подготовка bootstrap и исполнение DEX изолированы в отдельные роли.",
           "controller": {
             "label": "Контроллер",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Высвобождает 6.43% один раз в день UTC и контролирует, когда ликвидность может двигаться"
           },
           "vault": {
@@ -879,13 +879,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "Специфичный для DEX путь исполнения для JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Специфичный для DEX путь исполнения для Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "Специфичный для DEX путь исполнения для SunSwap V4"
             }
           ]
         },
@@ -1054,7 +1054,7 @@
           "rows": [
             {
               "label": "Контроллер",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Резервный Vault",
@@ -1070,7 +1070,7 @@
             },
             {
               "label": "Пути DEX",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -1211,8 +1211,8 @@
             },
             {
               "label": "Ядро",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -1232,17 +1232,17 @@
             {
               "label": "Исполнение",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Исполнение",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Исполнение",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -1438,7 +1438,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Баланс контроллера",
-            "meta": "TRX, которые сейчас ожидают внутри FourteenLiquidityController."
+            "meta": "TRX, которые сейчас ожидают внутри FourteenLiquidityReserve."
           },
           "nextRelease": {
             "label": "Следующий выпуск",
@@ -1522,7 +1522,7 @@
             "bullets": [
               "Шаг 1: bootstrapper проверяет окно контроллера и вычисляет разрешенный размер выпуска.",
               "Шаг 2: bootstrapper пополняет 4TEEN на стороне исполнителя из FourteenVault до запуска рыночной части.",
-              "Шаг 3: контроллер выполняет выпуск и делит поток 50 / 50 между JustMoney и Sun.io V3."
+              "Шаг 3: контроллер выполняет выпуск и делит поток 50 / 50 между JustMoney и SunSwap V4."
             ]
           },
           "cards": [
@@ -1564,7 +1564,7 @@
             "text": "Эти балансы 4TEEN следует воспринимать как рабочий инвентарь на стороне резерва. Это не обычные балансы кошельков, и их не следует описывать как свободно обращающееся предложение.",
             "bullets": [
               "Инвентарь vault пополняется в путь bootstrapper до исполнения контроллером.",
-              "JustMoney и Sun.io V3 получают подготовленные балансы только когда маршрут валиден.",
+              "JustMoney и SunSwap V4 получают подготовленные балансы только когда маршрут валиден.",
               "Резервное хранение, TRX контроллера и направления исполнителей — отдельные слои одного и того же механизма."
             ]
           },
@@ -1576,7 +1576,7 @@
             },
             {
               "key": "sun",
-              "title": "Путь Sun.io V3",
+              "title": "Путь SunSwap V4",
               "body": "Исполнитель B берет другую половину и направляет ее через путь концентрированной ликвидности со своей подготовленной токеновой стороной."
             }
           ],
@@ -1587,10 +1587,10 @@
           "title": "Открыть слой доказательств",
           "body": "Переходите прямо от описания к инфраструктуре под ним: контракт контроллера, маршрут bootstrapper, контракты исполнителей и реализация кошелька, которая показывает и автоматизацию, и ручной триггер.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "Исполнитель JustMoney",
-            "sunV3": "Исполнитель Sun.io V3",
+            "sunV3": "Исполнитель SunSwap V4",
             "contractsRepo": "Репозиторий контрактов",
             "walletRepo": "Репозиторий кошелька"
           }
@@ -2424,7 +2424,7 @@
             "minBalance": "Минимальный баланс срабатывания",
             "dailyRelease": "Правило ежедневного выпуска",
             "justMoneyExecutor": "Исполнитель JustMoney",
-            "sunExecutor": "Исполнитель Sun.io V3"
+            "sunExecutor": "Исполнитель SunSwap V4"
           },
           "note": "Автоматизация может активировать маршрут, но порог выпуска и процент по-прежнему находятся в контрактах. Удобство находится вне правил, а не над ними."
         },
@@ -2445,7 +2445,7 @@
             {
               "eyebrow": "Исполнение",
               "title": "Стек ликвидности",
-              "text": "FourteenLiquidityController удерживает buy-side маршрут TRX, а LiquidityBootstrapper подготавливает инвентарь токенов и запускает пути ликвидности на стороне исполнителей."
+              "text": "FourteenLiquidityReserve удерживает buy-side маршрут TRX, а LiquidityBootstrapper подготавливает инвентарь токенов и запускает пути ликвидности на стороне исполнителей."
             },
             {
               "eyebrow": "Хранение",
@@ -2478,13 +2478,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Репозиторий контрактов",
             "walletRepo": "Репозиторий кошелька"
           }
@@ -2768,7 +2768,7 @@
         {
           "eyebrow": "2. Архитектуру легко объяснить",
           "title": "Контроль, ликвидность и резервы разделены",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper и vault contracts несут разные обязанности. Такое разделение упрощает проверку, объяснение и развитие системы."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper и vault contracts несут разные обязанности. Такое разделение упрощает проверку, объяснение и развитие системы."
         },
         {
           "eyebrow": "3. Рельсы роста реальны",
@@ -2788,7 +2788,7 @@
           "bullets": [
             "FourteenToken mint при покупке, блокирует каждую партию на 14 дней и маршрутизирует входящие TRX фиксированными долями 90 / 7 / 3.",
             "FourteenController является владельцем token и хранит состояние амбассадоров, привязки покупателей, обработанные purchase IDs и учёт вознаграждений.",
-            "FourteenLiquidityController обеспечивает минимум 100 TRX и правило высвобождения 6.43% один раз в UTC-день.",
+            "FourteenLiquidityReserve обеспечивает минимум 100 TRX и правило высвобождения 6.43% один раз в UTC-день.",
             "LiquidityBootstrapper подготавливает balances исполнителей перед исполнением на стороне controller, вместо того чтобы угадывать входные данные ликвидности off-chain."
           ]
         },
@@ -3708,7 +3708,7 @@
           "text": "Eng katta ulush maxsus likvidlik tizimiga o‘tadi. Chiqarish vaqti, zaxira saqlovi, bootstrap tayyorgarligi va DEX ijrosi alohida rollarga ajratilgan.",
           "controller": {
             "label": "Kontroller",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Har UTC kuni bir marta 6.43% chiqaradi va likvidlik qachon harakatlana olishini boshqaradi"
           },
           "vault": {
@@ -3724,13 +3724,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "JustMoney uchun DEX-ga xos ijro yo‘li"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Sun.io V3 uchun DEX-ga xos ijro yo‘li"
+              "title": "SunV4LiquidityExecutor",
+              "text": "SunSwap V4 uchun DEX-ga xos ijro yo‘li"
             }
           ]
         },
@@ -3899,7 +3899,7 @@
           "rows": [
             {
               "label": "Kontroller",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Zaxira vault",
@@ -3915,7 +3915,7 @@
             },
             {
               "label": "DEX yo‘llari",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -4056,8 +4056,8 @@
             },
             {
               "label": "Asosiy",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -4077,17 +4077,17 @@
             {
               "label": "Ijro",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Ijro",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Ijro",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -4740,7 +4740,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Nazoratchi balansi",
-            "meta": "FourteenLiquidityController ichida hozir kutayotgan TRX."
+            "meta": "FourteenLiquidityReserve ichida hozir kutayotgan TRX."
           },
           "nextRelease": {
             "label": "Keyingi chiqarish",
@@ -4824,7 +4824,7 @@
             "bullets": [
               "1-qadam: bootstrapper nazoratchi oynasini tekshiradi va ruxsat etilgan chiqarish hajmini hisoblaydi.",
               "2-qadam: bozor tomoni leg’i ishlashidan oldin bootstrapper FourteenVault’dan executor tomonidagi 4TEEN’ni to‘ldiradi.",
-              "3-qadam: nazoratchi chiqarishni ijro etadi va oqimni JustMoney hamda Sun.io V3 bo‘ylab 50 / 50 qilib taqsimlaydi."
+              "3-qadam: nazoratchi chiqarishni ijro etadi va oqimni JustMoney hamda SunSwap V4 bo‘ylab 50 / 50 qilib taqsimlaydi."
             ]
           },
           "cards": [
@@ -4866,7 +4866,7 @@
             "text": "Bu 4TEEN balanslari zaxira tomonidagi ishchi inventar sifatida o‘qilishi kerak. Ular oddiy hamyon balanslari emas va erkin muomaladagi supply kabi talqin qilinmasligi kerak.",
             "bullets": [
               "Nazoratchi ijro etishidan oldin vault inventari bootstrapper yo‘liga to‘ldiriladi.",
-              "JustMoney va Sun.io V3 tayyorlangan balanslarni faqat yo‘l yaroqli bo‘lganda oladi.",
+              "JustMoney va SunSwap V4 tayyorlangan balanslarni faqat yo‘l yaroqli bo‘lganda oladi.",
               "Zaxira custody, nazoratchi TRX va executor manzillari bir dvigatelning alohida qatlamlaridir."
             ]
           },
@@ -4878,7 +4878,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3 yo‘li",
+              "title": "SunSwap V4 yo‘li",
               "body": "Executor B qolgan yarmini oladi va uni o‘zining tayyorlangan token tomoni bilan concentrated-liquidity yo‘li orqali yo‘naltiradi."
             }
           ],
@@ -4889,10 +4889,10 @@
           "title": "Isbot qatlamini ochish",
           "body": "Hikoyadan to‘g‘ridan-to‘g‘ri uning ostidagi relslarga o‘ting: nazoratchi kontrakti, bootstrapper yo‘li, executor kontraktlari va avtomatlashtirish hamda qo‘lda trigger’ni ko‘rsatadigan hamyon implementatsiyasi.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney executor",
-            "sunV3": "Sun.io V3 executor",
+            "sunV3": "SunSwap V4 executor",
             "contractsRepo": "Kontraktlar repository’si",
             "walletRepo": "Hamyon repository’si"
           }
@@ -5726,7 +5726,7 @@
             "minBalance": "Minimal ishga tushirish balansi",
             "dailyRelease": "Kunlik release qoidasi",
             "justMoneyExecutor": "JustMoney ijrochisi",
-            "sunExecutor": "Sun.io V3 ijrochisi"
+            "sunExecutor": "SunSwap V4 ijrochisi"
           },
           "note": "Avtomatlashtirish yo‘nalishni uyg‘otishi mumkin, ammo release chegarasi va foizi baribir kontraktlarda turadi. Qulaylik qoidalardan tashqarida joylashadi, ularning ustida emas."
         },
@@ -5747,7 +5747,7 @@
             {
               "eyebrow": "Ijro",
               "title": "Likvidlik stack’i",
-              "text": "FourteenLiquidityController xarid tomonidagi TRX yo‘lagini ushlab turadi, LiquidityBootstrapper esa token inventarini tayyorlaydi va ijrochi tomondagi likvidlik yo‘llarini ishga tushiradi."
+              "text": "FourteenLiquidityReserve xarid tomonidagi TRX yo‘lagini ushlab turadi, LiquidityBootstrapper esa token inventarini tayyorlaydi va ijrochi tomondagi likvidlik yo‘llarini ishga tushiradi."
             },
             {
               "eyebrow": "Saqlov",
@@ -5780,13 +5780,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Kontraktlar repository’si",
             "walletRepo": "Hamyon repository’si"
           }
@@ -6070,7 +6070,7 @@
         {
           "eyebrow": "2. Arxitektura tushuntirishga qulay",
           "title": "Boshqaruv, likvidlik va rezervlar ajratilgan",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper va vault kontraktlarining har biri alohida mas’uliyatni bajaradi. Bu ajratish tizimni tekshirish, tushuntirish va rivojlantirishni osonlashtiradi."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper va vault kontraktlarining har biri alohida mas’uliyatni bajaradi. Bu ajratish tizimni tekshirish, tushuntirish va rivojlantirishni osonlashtiradi."
         },
         {
           "eyebrow": "3. O‘sish relslari real",
@@ -6090,7 +6090,7 @@
           "bullets": [
             "FourteenToken xaridda mint qiladi, har bir batch’ni 14 kunga lock qiladi va kelayotgan TRX’ni qat’iy 90 / 7 / 3 ulushlar bo‘yicha yo‘naltiradi.",
             "FourteenController token egasi hisoblanadi va ambassador holati, xaridor bog‘lanishlari, qayta ishlangan xarid ID’lari hamda mukofot hisob-kitobini saqlaydi.",
-            "FourteenLiquidityController 100 TRX minimumini va har UTC kuni bir marta 6.43% chiqarish qoidasini majburiy qiladi.",
+            "FourteenLiquidityReserve 100 TRX minimumini va har UTC kuni bir marta 6.43% chiqarish qoidasini majburiy qiladi.",
             "LiquidityBootstrapper controller tomoni ijrosidan oldin executor balanslarini tayyorlaydi, off-chain likvidlik kiritmalarini taxmin qilmaydi."
           ]
         },
@@ -7010,7 +7010,7 @@
           "text": "En büyük pay özel bir likidite sistemine taşınır. Serbest bırakma zamanlaması, rezerv saklama, bootstrap hazırlığı ve DEX yürütmesi ayrı rollere izole edilir.",
           "controller": {
             "label": "Controller",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Her UTC gününde bir kez 6.43% serbest bırakır ve likiditenin ne zaman hareket edebileceğini kontrol eder"
           },
           "vault": {
@@ -7026,13 +7026,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "JustMoney için DEX’e özel yürütme yolu"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Sun.io V3 için DEX’e özel yürütme yolu"
+              "title": "SunV4LiquidityExecutor",
+              "text": "SunSwap V4 için DEX’e özel yürütme yolu"
             }
           ]
         },
@@ -7201,7 +7201,7 @@
           "rows": [
             {
               "label": "Controller",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Rezerv Vault",
@@ -7217,7 +7217,7 @@
             },
             {
               "label": "DEX Yolları",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -7358,8 +7358,8 @@
             },
             {
               "label": "Çekirdek",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -7379,17 +7379,17 @@
             {
               "label": "Yürütme",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Yürütme",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Yürütme",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -8042,7 +8042,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Denetleyici Bakiyesi",
-            "meta": "Şu anda FourteenLiquidityController içinde bekleyen TRX."
+            "meta": "Şu anda FourteenLiquidityReserve içinde bekleyen TRX."
           },
           "nextRelease": {
             "label": "Sonraki Serbest Bırakma",
@@ -8126,7 +8126,7 @@
             "bullets": [
               "Adım 1: bootstrapper denetleyici penceresini kontrol eder ve izin verilen serbest bırakma boyutunu hesaplar.",
               "Adım 2: bootstrapper, piyasa tarafı bacağı çalışmadan önce yürütücü tarafındaki 4TEEN’i FourteenVault’tan tamamlar.",
-              "Adım 3: denetleyici serbest bırakmayı yürütür ve akışı JustMoney ile Sun.io V3 arasında 50 / 50 böler."
+              "Adım 3: denetleyici serbest bırakmayı yürütür ve akışı JustMoney ile SunSwap V4 arasında 50 / 50 böler."
             ]
           },
           "cards": [
@@ -8168,7 +8168,7 @@
             "text": "Bu 4TEEN bakiyeleri, rezerv tarafı çalışma envanteri olarak okunmalıdır. Bunlar sıradan cüzdan bakiyeleri değildir ve serbestçe dolaşımdaki arz gibi çerçevelenmemelidir.",
             "bullets": [
               "Vault envanteri, denetleyici yürütmeden önce bootstrapper yoluna tamamlanır.",
-              "JustMoney ve Sun.io V3, hazırlanmış bakiyeleri yalnızca rota geçerli olduğunda alır.",
+              "JustMoney ve SunSwap V4, hazırlanmış bakiyeleri yalnızca rota geçerli olduğunda alır.",
               "Rezerv saklama, denetleyici TRX’i ve yürütücü hedefleri aynı motorun ayrı katmanlarıdır."
             ]
           },
@@ -8180,7 +8180,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3 yolu",
+              "title": "SunSwap V4 yolu",
               "body": "Yürütücü B diğer yarıyı alır ve bunu kendi hazırlanmış token tarafıyla yoğunlaştırılmış likidite yolu üzerinden yönlendirir."
             }
           ],
@@ -8191,10 +8191,10 @@
           "title": "Kanıt katmanını aç",
           "body": "Hikâyeden doğrudan altındaki raylara geçin: denetleyici sözleşmesi, bootstrapper rotası, yürütücü sözleşmeleri ve hem otomasyonu hem de manuel tetiklemeyi gösteren cüzdan uygulaması.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney yürütücüsü",
-            "sunV3": "Sun.io V3 yürütücüsü",
+            "sunV3": "SunSwap V4 yürütücüsü",
             "contractsRepo": "Sözleşmeler repository’si",
             "walletRepo": "Cüzdan repository’si"
           }
@@ -9028,7 +9028,7 @@
             "minBalance": "Minimum Tetikleme Bakiyesi",
             "dailyRelease": "Günlük Serbest Bırakma Kuralı",
             "justMoneyExecutor": "JustMoney Executor",
-            "sunExecutor": "Sun.io V3 Executor"
+            "sunExecutor": "SunSwap V4 Executor"
           },
           "note": "Otomasyon rotayı uyandırabilir, ancak serbest bırakma eşiği ve yüzdesi hâlâ sözleşmelerde yaşar. Kolaylık kuralların dışında durur, onların üstünde değil."
         },
@@ -9049,7 +9049,7 @@
             {
               "eyebrow": "Yürütme",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController satın alma tarafındaki TRX hattını tutarken, LiquidityBootstrapper token envanterini hazırlar ve executor tarafındaki likidite yollarını tetikler."
+              "text": "FourteenLiquidityReserve satın alma tarafındaki TRX hattını tutarken, LiquidityBootstrapper token envanterini hazırlar ve executor tarafındaki likidite yollarını tetikler."
             },
             {
               "eyebrow": "Saklama",
@@ -9082,13 +9082,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Contracts repository",
             "walletRepo": "Wallet repository"
           }
@@ -9372,7 +9372,7 @@
         {
           "eyebrow": "2. Mimari açıklanabilir",
           "title": "Kontrol, likidite ve rezervler ayrıştırılmıştır",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper ve kasa sözleşmelerinin her biri ayrı sorumluluklar taşır. Bu ayrım sistemi doğrulamayı, açıklamayı ve geliştirmeyi kolaylaştırır."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper ve kasa sözleşmelerinin her biri ayrı sorumluluklar taşır. Bu ayrım sistemi doğrulamayı, açıklamayı ve geliştirmeyi kolaylaştırır."
         },
         {
           "eyebrow": "3. Büyüme altyapısı gerçek",
@@ -9392,7 +9392,7 @@
           "bullets": [
             "FourteenToken alımda mint eder, her partiyi 14 gün kilitler ve gelen TRX’i sabit 90 / 7 / 3 paylarıyla yönlendirir.",
             "FourteenController token sahibidir ve elçi durumunu, alıcı eşleştirmelerini, işlenmiş alım ID’lerini ve ödül muhasebesini saklar.",
-            "FourteenLiquidityController 100 TRX minimumunu ve UTC günü başına bir kez %6.43 serbest bırakma kuralını uygular.",
+            "FourteenLiquidityReserve 100 TRX minimumunu ve UTC günü başına bir kez %6.43 serbest bırakma kuralını uygular.",
             "LiquidityBootstrapper, likidite girdilerini off-chain tahmin etmek yerine kontrolör tarafı yürütmeden önce yürütücü bakiyelerini hazırlar."
           ]
         },
@@ -10312,7 +10312,7 @@
           "text": "Der größte Anteil wandert in ein dediziertes Liquiditätssystem. Freigabezeitpunkt, Reservenspeicherung, Bootstrap-Vorbereitung und DEX-Ausführung sind in getrennte Rollen isoliert.",
           "controller": {
             "label": "Controller",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Gibt einmal pro UTC-Tag 6.43% frei und steuert, wann Liquidität bewegt werden kann"
           },
           "vault": {
@@ -10328,13 +10328,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "DEX-spezifischer Ausführungspfad für JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "DEX-spezifischer Ausführungspfad für Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "DEX-spezifischer Ausführungspfad für SunSwap V4"
             }
           ]
         },
@@ -10503,7 +10503,7 @@
           "rows": [
             {
               "label": "Controller",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Reserve Vault",
@@ -10519,7 +10519,7 @@
             },
             {
               "label": "DEX-Pfade",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -10660,8 +10660,8 @@
             },
             {
               "label": "Core",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -10681,17 +10681,17 @@
             {
               "label": "Execution",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Execution",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Execution",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -11344,7 +11344,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Controller-Saldo",
-            "meta": "TRX, die derzeit in FourteenLiquidityController warten."
+            "meta": "TRX, die derzeit in FourteenLiquidityReserve warten."
           },
           "nextRelease": {
             "label": "Nächste Freigabe",
@@ -11428,7 +11428,7 @@
             "bullets": [
               "Schritt 1: Der Bootstrapper prüft das Controller-Fenster und berechnet die zulässige Freigabegröße.",
               "Schritt 2: Der Bootstrapper füllt Executor-seitige 4TEEN aus FourteenVault auf, bevor der marktseitige Leg läuft.",
-              "Schritt 3: Der Controller führt die Freigabe aus und teilt den Flow 50 / 50 auf JustMoney und Sun.io V3 auf."
+              "Schritt 3: Der Controller führt die Freigabe aus und teilt den Flow 50 / 50 auf JustMoney und SunSwap V4 auf."
             ]
           },
           "cards": [
@@ -11470,7 +11470,7 @@
             "text": "Diese 4TEEN-Salden sollten als Reserve-seitiger Arbeitsbestand gelesen werden. Sie sind keine gewöhnlichen Wallet-Salden und sollten nicht wie frei zirkulierendes Angebot dargestellt werden.",
             "bullets": [
               "Vault-Bestand wird in den Bootstrapper-Pfad aufgefüllt, bevor der Controller ausführt.",
-              "JustMoney und Sun.io V3 erhalten vorbereitete Salden nur, wenn die Route gültig ist.",
+              "JustMoney und SunSwap V4 erhalten vorbereitete Salden nur, wenn die Route gültig ist.",
               "Reserve-Verwahrung, Controller-TRX und Executor-Ziele sind getrennte Ebenen derselben Engine."
             ]
           },
@@ -11482,7 +11482,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3-Pfad",
+              "title": "SunSwap V4-Pfad",
               "body": "Executor B übernimmt die andere Hälfte und leitet sie über den konzentrierten Liquiditätspfad mit eigener vorbereiteter Token-Seite."
             }
           ],
@@ -11493,10 +11493,10 @@
           "title": "Nachweisebene öffnen",
           "body": "Springe direkt von der Story zu den darunterliegenden Rails: dem Controller-Contract, der Bootstrapper-Route, den Executor-Contracts und der Wallet-Implementierung, die sowohl Automatisierung als auch manuellen Trigger bereitstellt.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney-Executor",
-            "sunV3": "Sun.io V3-Executor",
+            "sunV3": "SunSwap V4-Executor",
             "contractsRepo": "Contracts-Repository",
             "walletRepo": "Wallet-Repository"
           }
@@ -12330,7 +12330,7 @@
             "minBalance": "Mindestbestand für Auslösung",
             "dailyRelease": "Tägliche Freigaberegel",
             "justMoneyExecutor": "JustMoney Executor",
-            "sunExecutor": "Sun.io V3 Executor"
+            "sunExecutor": "SunSwap V4 Executor"
           },
           "note": "Automatisierung kann die Route aufwecken, aber der Freigabeschwellenwert und der Prozentsatz liegen weiterhin in den Contracts. Komfort liegt außerhalb der Regeln, nicht über ihnen."
         },
@@ -12351,7 +12351,7 @@
             {
               "eyebrow": "Ausführung",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController hält die Buy-Side-TRX-Schiene, während LiquidityBootstrapper Token-Inventar vorbereitet und executor-seitige Liquiditätspfade auslöst."
+              "text": "FourteenLiquidityReserve hält die Buy-Side-TRX-Schiene, während LiquidityBootstrapper Token-Inventar vorbereitet und executor-seitige Liquiditätspfade auslöst."
             },
             {
               "eyebrow": "Verwahrung",
@@ -12384,13 +12384,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Contracts-Repository",
             "walletRepo": "Wallet-Repository"
           }
@@ -12674,7 +12674,7 @@
         {
           "eyebrow": "2. Die Architektur ist erklärbar",
           "title": "Kontrolle, Liquidität und Reserven sind getrennt",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper und die Vault-Contracts tragen jeweils eigene Verantwortlichkeiten. Diese Trennung macht das System leichter überprüfbar, erklärbar und weiterentwickelbar."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper und die Vault-Contracts tragen jeweils eigene Verantwortlichkeiten. Diese Trennung macht das System leichter überprüfbar, erklärbar und weiterentwickelbar."
         },
         {
           "eyebrow": "3. Wachstumsschienen sind real",
@@ -12694,7 +12694,7 @@
           "bullets": [
             "FourteenToken mintet beim Kauf, lockt jeden Batch für 14 Tage und routet eingehende TRX nach festen Anteilen von 90 / 7 / 3.",
             "FourteenController ist der Token Owner und speichert Ambassador-Status, Käuferbindungen, verarbeitete Kauf-IDs und Reward-Abrechnung.",
-            "FourteenLiquidityController erzwingt ein Minimum von 100 TRX und eine 6.43%-Freigaberegel einmal pro UTC-Tag.",
+            "FourteenLiquidityReserve erzwingt ein Minimum von 100 TRX und eine 6.43%-Freigaberegel einmal pro UTC-Tag.",
             "LiquidityBootstrapper bereitet Executor-Guthaben vor der Controller-seitigen Ausführung vor, statt Liquiditätsinputs off-chain zu schätzen."
           ]
         },
@@ -13614,7 +13614,7 @@
           "text": "La plus grande part est dirigée vers un système de liquidité dédié. Le calendrier de libération, le stockage de réserve, la préparation du bootstrap et l’exécution DEX sont isolés dans des rôles séparés.",
           "controller": {
             "label": "Contrôleur",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Libère 6.43% une fois par jour UTC et contrôle quand la liquidité peut se déplacer"
           },
           "vault": {
@@ -13630,13 +13630,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "Chemin d’exécution spécifique DEX pour JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Chemin d’exécution spécifique DEX pour Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "Chemin d’exécution spécifique DEX pour SunSwap V4"
             }
           ]
         },
@@ -13805,7 +13805,7 @@
           "rows": [
             {
               "label": "Contrôleur",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Coffre de réserve",
@@ -13821,7 +13821,7 @@
             },
             {
               "label": "Chemins DEX",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -13962,8 +13962,8 @@
             },
             {
               "label": "Noyau",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Coffre",
@@ -13983,17 +13983,17 @@
             {
               "label": "Exécution",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Exécution",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Exécution",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -14646,7 +14646,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Solde du contrôleur",
-            "meta": "TRX actuellement en attente dans FourteenLiquidityController."
+            "meta": "TRX actuellement en attente dans FourteenLiquidityReserve."
           },
           "nextRelease": {
             "label": "Prochaine libération",
@@ -14730,7 +14730,7 @@
             "bullets": [
               "Étape 1 : le bootstrapper vérifie la fenêtre du contrôleur et calcule la taille de libération autorisée.",
               "Étape 2 : le bootstrapper alimente en 4TEEN côté exécuteur depuis FourteenVault avant le lancement de la branche côté marché.",
-              "Étape 3 : le contrôleur exécute la libération et répartit le flux 50 / 50 entre JustMoney et Sun.io V3."
+              "Étape 3 : le contrôleur exécute la libération et répartit le flux 50 / 50 entre JustMoney et SunSwap V4."
             ]
           },
           "cards": [
@@ -14772,7 +14772,7 @@
             "text": "Ces soldes 4TEEN doivent être compris comme un inventaire opérationnel côté réserve. Ce ne sont pas des soldes de wallet ordinaires et ils ne doivent pas être présentés comme une offre en libre circulation.",
             "bullets": [
               "L’inventaire du vault est injecté dans le chemin du bootstrapper avant que le contrôleur n’exécute.",
-              "JustMoney et Sun.io V3 reçoivent des soldes préparés uniquement lorsque la route est valide.",
+              "JustMoney et SunSwap V4 reçoivent des soldes préparés uniquement lorsque la route est valide.",
               "La conservation de réserve, les TRX du contrôleur et les destinations des exécuteurs sont des couches séparées du même moteur."
             ]
           },
@@ -14784,7 +14784,7 @@
             },
             {
               "key": "sun",
-              "title": "Chemin Sun.io V3",
+              "title": "Chemin SunSwap V4",
               "body": "L’exécuteur B prend l’autre moitié et la route via le chemin de liquidité concentrée avec son propre côté token préparé."
             }
           ],
@@ -14795,10 +14795,10 @@
           "title": "Ouvrir la couche de preuve",
           "body": "Passez directement du récit aux rails qui le sous-tendent : le contrat du contrôleur, la route du bootstrapper, les contrats d’exécution et l’implémentation du wallet qui expose à la fois l’automatisation et le déclenchement manuel.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "Exécuteur JustMoney",
-            "sunV3": "Exécuteur Sun.io V3",
+            "sunV3": "Exécuteur SunSwap V4",
             "contractsRepo": "Référentiel des contrats",
             "walletRepo": "Référentiel du wallet"
           }
@@ -15632,7 +15632,7 @@
             "minBalance": "Solde minimal de déclenchement",
             "dailyRelease": "Règle de libération quotidienne",
             "justMoneyExecutor": "Exécuteur JustMoney",
-            "sunExecutor": "Exécuteur Sun.io V3"
+            "sunExecutor": "Exécuteur SunSwap V4"
           },
           "note": "L’automatisation peut réveiller la route, mais le seuil de libération et le pourcentage restent dans les contrats. La commodité se situe en dehors des règles, pas au-dessus d’elles."
         },
@@ -15653,7 +15653,7 @@
             {
               "eyebrow": "Exécution",
               "title": "Pile de liquidité",
-              "text": "FourteenLiquidityController détient le rail TRX côté achat, tandis que LiquidityBootstrapper prépare l’inventaire de tokens et déclenche les chemins de liquidité côté exécuteur."
+              "text": "FourteenLiquidityReserve détient le rail TRX côté achat, tandis que LiquidityBootstrapper prépare l’inventaire de tokens et déclenche les chemins de liquidité côté exécuteur."
             },
             {
               "eyebrow": "Garde",
@@ -15686,13 +15686,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Dépôt des contrats",
             "walletRepo": "Dépôt du wallet"
           }
@@ -15976,7 +15976,7 @@
         {
           "eyebrow": "2. L’architecture est explicable",
           "title": "Contrôle, liquidité et réserves sont séparés",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper et les contrats de vault portent chacun des responsabilités distinctes. Cette séparation rend le système plus facile à vérifier, à expliquer et à faire évoluer."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper et les contrats de vault portent chacun des responsabilités distinctes. Cette séparation rend le système plus facile à vérifier, à expliquer et à faire évoluer."
         },
         {
           "eyebrow": "3. Les rails de croissance sont réels",
@@ -15996,7 +15996,7 @@
           "bullets": [
             "FourteenToken mint à l’achat, verrouille chaque lot pendant 14 jours et route les TRX entrants selon des parts fixes 90 / 7 / 3.",
             "FourteenController est le propriétaire du token et stocke l’état des ambassadeurs, les associations d’acheteurs, les ID d’achats traités et la comptabilité des récompenses.",
-            "FourteenLiquidityController applique un minimum de 100 TRX et une règle de libération de 6.43% une fois par jour UTC.",
+            "FourteenLiquidityReserve applique un minimum de 100 TRX et une règle de libération de 6.43% une fois par jour UTC.",
             "LiquidityBootstrapper prépare les soldes des exécuteurs avant l’exécution côté controller au lieu de deviner les apports de liquidité off-chain."
           ]
         },
@@ -16916,7 +16916,7 @@
           "text": "La mayor parte se mueve hacia un sistema de liquidez dedicado. El momento de liberación, el almacenamiento de reservas, la preparación de arranque y la ejecución DEX se aíslan en roles separados.",
           "controller": {
             "label": "Controlador",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Libera 6.43% una vez por día UTC y controla cuándo puede moverse la liquidez"
           },
           "vault": {
@@ -16932,13 +16932,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "Ruta de ejecución específica de DEX para JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Ruta de ejecución específica de DEX para Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "Ruta de ejecución específica de DEX para SunSwap V4"
             }
           ]
         },
@@ -17107,7 +17107,7 @@
           "rows": [
             {
               "label": "Controlador",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Bóveda de reserva",
@@ -17123,7 +17123,7 @@
             },
             {
               "label": "Rutas DEX",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -17264,8 +17264,8 @@
             },
             {
               "label": "Principal",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Bóveda",
@@ -17285,17 +17285,17 @@
             {
               "label": "Ejecución",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Ejecución",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Ejecución",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -17948,7 +17948,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Saldo del controlador",
-            "meta": "TRX actualmente esperando dentro de FourteenLiquidityController."
+            "meta": "TRX actualmente esperando dentro de FourteenLiquidityReserve."
           },
           "nextRelease": {
             "label": "Próxima liberación",
@@ -18032,7 +18032,7 @@
             "bullets": [
               "Paso 1: el bootstrapper comprueba la ventana del controlador y calcula el tamaño de liberación permitido.",
               "Paso 2: el bootstrapper recarga 4TEEN del lado del ejecutor desde FourteenVault antes de que corra la pierna del lado de mercado.",
-              "Paso 3: el controlador ejecuta la liberación y divide el flujo 50 / 50 entre JustMoney y Sun.io V3."
+              "Paso 3: el controlador ejecuta la liberación y divide el flujo 50 / 50 entre JustMoney y SunSwap V4."
             ]
           },
           "cards": [
@@ -18074,7 +18074,7 @@
             "text": "Estos saldos de 4TEEN deben leerse como inventario operativo del lado de la reserva. No son saldos ordinarios de wallet y no deberían presentarse como suministro de libre circulación.",
             "bullets": [
               "El inventario del vault se recarga en la ruta del bootstrapper antes de que el controlador ejecute.",
-              "JustMoney y Sun.io V3 reciben saldos preparados solo cuando la ruta es válida.",
+              "JustMoney y SunSwap V4 reciben saldos preparados solo cuando la ruta es válida.",
               "La custodia de reservas, el TRX del controlador y los destinos de ejecutores son capas separadas del mismo motor."
             ]
           },
@@ -18086,7 +18086,7 @@
             },
             {
               "key": "sun",
-              "title": "Ruta Sun.io V3",
+              "title": "Ruta SunSwap V4",
               "body": "El ejecutor B toma la otra mitad y la enruta por la ruta de liquidez concentrada con su propio lado de tokens preparado."
             }
           ],
@@ -18097,10 +18097,10 @@
           "title": "Abrir la capa de prueba",
           "body": "Salta directamente de la historia a los rieles que la sostienen: el contrato del controlador, la ruta del bootstrapper, los contratos ejecutores y la implementación de la wallet que expone tanto la automatización como la activación manual.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "Ejecutor JustMoney",
-            "sunV3": "Ejecutor Sun.io V3",
+            "sunV3": "Ejecutor SunSwap V4",
             "contractsRepo": "Repositorio de contratos",
             "walletRepo": "Repositorio de la wallet"
           }
@@ -18934,7 +18934,7 @@
             "minBalance": "Saldo mínimo de activación",
             "dailyRelease": "Regla de liberación diaria",
             "justMoneyExecutor": "Ejecutor JustMoney",
-            "sunExecutor": "Ejecutor Sun.io V3"
+            "sunExecutor": "Ejecutor SunSwap V4"
           },
           "note": "La automatización puede activar la ruta, pero el umbral de liberación y el porcentaje siguen viviendo en los contratos. La conveniencia está fuera de las reglas, no por encima de ellas."
         },
@@ -18955,7 +18955,7 @@
             {
               "eyebrow": "Ejecución",
               "title": "Stack de liquidez",
-              "text": "FourteenLiquidityController mantiene el riel de TRX del lado de compra, mientras que LiquidityBootstrapper prepara el inventario de tokens y activa rutas de liquidez del lado del ejecutor."
+              "text": "FourteenLiquidityReserve mantiene el riel de TRX del lado de compra, mientras que LiquidityBootstrapper prepara el inventario de tokens y activa rutas de liquidez del lado del ejecutor."
             },
             {
               "eyebrow": "Custodia",
@@ -18988,13 +18988,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Repositorio de contratos",
             "walletRepo": "Repositorio de wallet"
           }
@@ -19278,7 +19278,7 @@
         {
           "eyebrow": "2. La arquitectura es explicable",
           "title": "El control, la liquidez y las reservas están separados",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper y los contratos de bóveda tienen responsabilidades distintas. Esa separación hace que el sistema sea más fácil de verificar, explicar y evolucionar."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper y los contratos de bóveda tienen responsabilidades distintas. Esa separación hace que el sistema sea más fácil de verificar, explicar y evolucionar."
         },
         {
           "eyebrow": "3. Los canales de crecimiento son reales",
@@ -19298,7 +19298,7 @@
           "bullets": [
             "FourteenToken acuña en la compra, bloquea cada lote durante 14 días y enruta el TRX entrante mediante participaciones fijas 90 / 7 / 3.",
             "FourteenController es el propietario del token y almacena el estado de embajadores, las vinculaciones de compradores, los ID de compras procesadas y la contabilidad de recompensas.",
-            "FourteenLiquidityController aplica un mínimo de 100 TRX y una regla de liberación del 6.43% una vez por día UTC.",
+            "FourteenLiquidityReserve aplica un mínimo de 100 TRX y una regla de liberación del 6.43% una vez por día UTC.",
             "LiquidityBootstrapper prepara los saldos de los ejecutores antes de la ejecución del lado del controlador, en lugar de estimar los insumos de liquidez off-chain."
           ]
         },
@@ -20218,7 +20218,7 @@
           "text": "La quota maggiore si sposta in un sistema di liquidità dedicato. Tempi di rilascio, conservazione della riserva, preparazione del bootstrap ed esecuzione DEX sono isolati in ruoli separati.",
           "controller": {
             "label": "Controller",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Rilascia il 6.43% una volta al giorno UTC e controlla quando la liquidità può muoversi"
           },
           "vault": {
@@ -20234,13 +20234,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "Percorso di esecuzione specifico DEX per JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Percorso di esecuzione specifico DEX per Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "Percorso di esecuzione specifico DEX per SunSwap V4"
             }
           ]
         },
@@ -20409,7 +20409,7 @@
           "rows": [
             {
               "label": "Controller",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Vault di riserva",
@@ -20425,7 +20425,7 @@
             },
             {
               "label": "Percorsi DEX",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -20566,8 +20566,8 @@
             },
             {
               "label": "Core",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -20587,17 +20587,17 @@
             {
               "label": "Esecuzione",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Esecuzione",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Esecuzione",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -21250,7 +21250,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Saldo del controller",
-            "meta": "TRX attualmente in attesa dentro FourteenLiquidityController."
+            "meta": "TRX attualmente in attesa dentro FourteenLiquidityReserve."
           },
           "nextRelease": {
             "label": "Prossimo rilascio",
@@ -21334,7 +21334,7 @@
             "bullets": [
               "Passaggio 1: il bootstrapper controlla la finestra del controller e calcola la dimensione di rilascio consentita.",
               "Passaggio 2: il bootstrapper rifornisce 4TEEN lato executor da FourteenVault prima che venga eseguita la gamba lato mercato.",
-              "Passaggio 3: il controller esegue il rilascio e suddivide il flusso 50 / 50 tra JustMoney e Sun.io V3."
+              "Passaggio 3: il controller esegue il rilascio e suddivide il flusso 50 / 50 tra JustMoney e SunSwap V4."
             ]
           },
           "cards": [
@@ -21376,7 +21376,7 @@
             "text": "Questi saldi 4TEEN dovrebbero essere letti come inventario operativo lato riserve. Non sono saldi wallet ordinari e non dovrebbero essere presentati come offerta liberamente circolante.",
             "bullets": [
               "L’inventario del vault viene immesso nel percorso del bootstrapper prima che il controller esegua.",
-              "JustMoney e Sun.io V3 ricevono saldi preparati solo quando il percorso è valido.",
+              "JustMoney e SunSwap V4 ricevono saldi preparati solo quando il percorso è valido.",
               "Custodia delle riserve, TRX del controller e destinazioni degli executor sono livelli separati dello stesso motore."
             ]
           },
@@ -21388,7 +21388,7 @@
             },
             {
               "key": "sun",
-              "title": "Percorso Sun.io V3",
+              "title": "Percorso SunSwap V4",
               "body": "Executor B prende l’altra metà e la instrada attraverso il percorso di liquidità concentrata con il proprio lato token preparato."
             }
           ],
@@ -21399,10 +21399,10 @@
           "title": "Apri il livello di prova",
           "body": "Passa direttamente dalla narrazione ai binari sottostanti: il contratto del controller, il percorso del bootstrapper, i contratti executor e l’implementazione del wallet che espone sia automazione sia trigger manuale.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "Executor JustMoney",
-            "sunV3": "Executor Sun.io V3",
+            "sunV3": "Executor SunSwap V4",
             "contractsRepo": "Repository dei contratti",
             "walletRepo": "Repository del wallet"
           }
@@ -22236,7 +22236,7 @@
             "minBalance": "Saldo minimo di attivazione",
             "dailyRelease": "Regola di rilascio giornaliero",
             "justMoneyExecutor": "Esecutore JustMoney",
-            "sunExecutor": "Esecutore Sun.io V3"
+            "sunExecutor": "Esecutore SunSwap V4"
           },
           "note": "L’automazione può risvegliare il percorso, ma la soglia di rilascio e la percentuale restano comunque nei contratti. La comodità si trova fuori dalle regole, non sopra di esse."
         },
@@ -22257,7 +22257,7 @@
             {
               "eyebrow": "Esecuzione",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController detiene il binario TRX lato acquisto, mentre LiquidityBootstrapper prepara l’inventario di token e attiva i percorsi di liquidità lato esecutore."
+              "text": "FourteenLiquidityReserve detiene il binario TRX lato acquisto, mentre LiquidityBootstrapper prepara l’inventario di token e attiva i percorsi di liquidità lato esecutore."
             },
             {
               "eyebrow": "Custodia",
@@ -22290,13 +22290,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Repository dei contratti",
             "walletRepo": "Repository del wallet"
           }
@@ -22580,7 +22580,7 @@
         {
           "eyebrow": "2. L’architettura è spiegabile",
           "title": "Controllo, liquidità e riserve sono separati",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper e i contratti vault hanno ciascuno responsabilità distinte. Questa separazione rende il sistema più facile da verificare, spiegare ed evolvere."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper e i contratti vault hanno ciascuno responsabilità distinte. Questa separazione rende il sistema più facile da verificare, spiegare ed evolvere."
         },
         {
           "eyebrow": "3. I binari di crescita sono reali",
@@ -22600,7 +22600,7 @@
           "bullets": [
             "FourteenToken minta all’acquisto, blocca ogni batch per 14 giorni e instrada i TRX in ingresso secondo quote fisse 90 / 7 / 3.",
             "FourteenController è il proprietario del token e archivia stato ambassador, binding degli acquirenti, ID di acquisto elaborati e contabilità delle ricompense.",
-            "FourteenLiquidityController applica un minimo di 100 TRX e una regola di rilascio 6.43% una volta per giorno UTC.",
+            "FourteenLiquidityReserve applica un minimo di 100 TRX e una regola di rilascio 6.43% una volta per giorno UTC.",
             "LiquidityBootstrapper prepara i saldi degli executor prima dell’esecuzione lato controller invece di stimare off-chain gli input di liquidità."
           ]
         },
@@ -23520,7 +23520,7 @@
           "text": "A maior parte segue para um sistema de liquidez dedicado. O tempo de liberação, o armazenamento de reserva, a preparação de bootstrap e a execução DEX são isolados em funções separadas.",
           "controller": {
             "label": "Controlador",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Libera 6.43% uma vez por dia UTC e controla quando a liquidez pode se mover"
           },
           "vault": {
@@ -23536,13 +23536,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "Caminho de execução específico de DEX para JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Caminho de execução específico de DEX para Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "Caminho de execução específico de DEX para SunSwap V4"
             }
           ]
         },
@@ -23711,7 +23711,7 @@
           "rows": [
             {
               "label": "Controlador",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Vault de Reserva",
@@ -23727,7 +23727,7 @@
             },
             {
               "label": "Caminhos DEX",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -23868,8 +23868,8 @@
             },
             {
               "label": "Núcleo",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -23889,17 +23889,17 @@
             {
               "label": "Execução",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Execução",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Execução",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -24552,7 +24552,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Saldo do Controlador",
-            "meta": "TRX atualmente aguardando dentro do FourteenLiquidityController."
+            "meta": "TRX atualmente aguardando dentro do FourteenLiquidityReserve."
           },
           "nextRelease": {
             "label": "Próxima Liberação",
@@ -24636,7 +24636,7 @@
             "bullets": [
               "Etapa 1: o bootstrapper verifica a janela do controlador e calcula o tamanho de liberação permitido.",
               "Etapa 2: o bootstrapper completa 4TEEN do lado do executor a partir do FourteenVault antes que a perna do lado de mercado seja executada.",
-              "Etapa 3: o controlador executa a liberação e divide o fluxo 50 / 50 entre JustMoney e Sun.io V3."
+              "Etapa 3: o controlador executa a liberação e divide o fluxo 50 / 50 entre JustMoney e SunSwap V4."
             ]
           },
           "cards": [
@@ -24678,7 +24678,7 @@
             "text": "Esses saldos de 4TEEN devem ser lidos como inventário operacional do lado da reserva. Eles não são saldos comuns de wallet e não devem ser apresentados como oferta em livre circulação.",
             "bullets": [
               "O inventário do Vault é alimentado no caminho do bootstrapper antes de o controlador executar.",
-              "JustMoney e Sun.io V3 recebem saldos preparados somente quando a rota é válida.",
+              "JustMoney e SunSwap V4 recebem saldos preparados somente quando a rota é válida.",
               "Custódia de reserva, TRX do controlador e destinos dos executores são camadas separadas do mesmo mecanismo."
             ]
           },
@@ -24690,7 +24690,7 @@
             },
             {
               "key": "sun",
-              "title": "Caminho Sun.io V3",
+              "title": "Caminho SunSwap V4",
               "body": "O Executor B recebe a outra metade e a roteia pelo caminho de liquidez concentrada com seu próprio lado de token preparado."
             }
           ],
@@ -24701,10 +24701,10 @@
           "title": "Abra a camada de prova",
           "body": "Vá direto da narrativa para os trilhos por baixo dela: o contrato do controlador, a rota do bootstrapper, os contratos executores e a implementação da wallet que expõe tanto a automação quanto o acionamento manual.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "Executor JustMoney",
-            "sunV3": "Executor Sun.io V3",
+            "sunV3": "Executor SunSwap V4",
             "contractsRepo": "Repositório de contratos",
             "walletRepo": "Repositório da wallet"
           }
@@ -25538,7 +25538,7 @@
             "minBalance": "Saldo Mínimo de Acionamento",
             "dailyRelease": "Regra de Liberação Diária",
             "justMoneyExecutor": "Executor JustMoney",
-            "sunExecutor": "Executor Sun.io V3"
+            "sunExecutor": "Executor SunSwap V4"
           },
           "note": "A automação pode ativar a rota, mas o limite de liberação e a porcentagem ainda vivem nos contratos. A conveniência fica fora das regras, não acima delas."
         },
@@ -25559,7 +25559,7 @@
             {
               "eyebrow": "Execução",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController mantém o trilho de TRX do lado comprador, enquanto LiquidityBootstrapper prepara o inventário de tokens e aciona caminhos de liquidez do lado dos executores."
+              "text": "FourteenLiquidityReserve mantém o trilho de TRX do lado comprador, enquanto LiquidityBootstrapper prepara o inventário de tokens e aciona caminhos de liquidez do lado dos executores."
             },
             {
               "eyebrow": "Custódia",
@@ -25592,13 +25592,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Repositório de contratos",
             "walletRepo": "Repositório da wallet"
           }
@@ -25882,7 +25882,7 @@
         {
           "eyebrow": "2. A arquitetura é explicável",
           "title": "Controle, liquidez e reservas são separados",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper e os contratos de vault carregam responsabilidades distintas. Essa separação torna o sistema mais fácil de verificar, explicar e evoluir."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper e os contratos de vault carregam responsabilidades distintas. Essa separação torna o sistema mais fácil de verificar, explicar e evoluir."
         },
         {
           "eyebrow": "3. Os trilhos de crescimento são reais",
@@ -25902,7 +25902,7 @@
           "bullets": [
             "FourteenToken faz mint na compra, bloqueia cada lote por 14 dias e roteia TRX recebido por parcelas fixas de 90 / 7 / 3.",
             "FourteenController é o proprietário do token e armazena estado dos embaixadores, vínculos de compradores, IDs de compra processados e contabilidade de recompensas.",
-            "FourteenLiquidityController impõe um mínimo de 100 TRX e uma regra de liberação de 6.43% uma vez por dia UTC.",
+            "FourteenLiquidityReserve impõe um mínimo de 100 TRX e uma regra de liberação de 6.43% uma vez por dia UTC.",
             "LiquidityBootstrapper prepara saldos de executores antes da execução do lado do controller, em vez de estimar entradas de liquidez off-chain."
           ]
         },
@@ -26822,7 +26822,7 @@
           "text": "Het grootste deel gaat naar een dedicated liquiditeitssysteem. Vrijgavetiming, reserveopslag, bootstrap-voorbereiding en DEX-uitvoering zijn geïsoleerd in afzonderlijke rollen.",
           "controller": {
             "label": "Controller",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Geeft één keer per UTC-dag 6.43% vrij en bepaalt wanneer liquiditeit kan bewegen"
           },
           "vault": {
@@ -26838,13 +26838,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "DEX-specifiek uitvoeringspad voor JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "DEX-specifiek uitvoeringspad voor Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "DEX-specifiek uitvoeringspad voor SunSwap V4"
             }
           ]
         },
@@ -27013,7 +27013,7 @@
           "rows": [
             {
               "label": "Controller",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Reserve-vault",
@@ -27029,7 +27029,7 @@
             },
             {
               "label": "DEX-paden",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -27170,8 +27170,8 @@
             },
             {
               "label": "Kern",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -27191,17 +27191,17 @@
             {
               "label": "Uitvoering",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Uitvoering",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Uitvoering",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -27854,7 +27854,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Controllersaldo",
-            "meta": "TRX dat momenteel in FourteenLiquidityController wacht."
+            "meta": "TRX dat momenteel in FourteenLiquidityReserve wacht."
           },
           "nextRelease": {
             "label": "Volgende vrijgave",
@@ -27938,7 +27938,7 @@
             "bullets": [
               "Stap 1: de bootstrapper controleert het controllervenster en berekent de toegestane vrijgavegrootte.",
               "Stap 2: de bootstrapper vult executor-side 4TEEN aan vanuit FourteenVault voordat de marktleg wordt uitgevoerd.",
-              "Stap 3: de controller voert de vrijgave uit en verdeelt de flow 50 / 50 over JustMoney en Sun.io V3."
+              "Stap 3: de controller voert de vrijgave uit en verdeelt de flow 50 / 50 over JustMoney en SunSwap V4."
             ]
           },
           "cards": [
@@ -27980,7 +27980,7 @@
             "text": "Deze 4TEEN-saldi moeten worden gelezen als werkvoorraad aan de reservezijde. Het zijn geen gewone walletsaldos en ze moeten niet worden gepresenteerd als vrij circulerend aanbod.",
             "bullets": [
               "Vaultvoorraad wordt aangevuld in het bootstrapperpad voordat de controller uitvoert.",
-              "JustMoney en Sun.io V3 ontvangen alleen voorbereide saldi wanneer de route geldig is.",
+              "JustMoney en SunSwap V4 ontvangen alleen voorbereide saldi wanneer de route geldig is.",
               "Reservebewaring, controller-TRX en executorbestemmingen zijn afzonderlijke lagen van dezelfde engine."
             ]
           },
@@ -27992,7 +27992,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3-pad",
+              "title": "SunSwap V4-pad",
               "body": "Executor B neemt de andere helft en routeert die via het geconcentreerde-liquiditeitspad met zijn eigen voorbereide tokenzijde."
             }
           ],
@@ -28003,10 +28003,10 @@
           "title": "Open de bewijslaag",
           "body": "Ga rechtstreeks van het verhaal naar de rails eronder: het controllercontract, de bootstrapperroute, executorcontracten en de wallet-implementatie die zowel automatisering als handmatige trigger zichtbaar maakt.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney executor",
-            "sunV3": "Sun.io V3 executor",
+            "sunV3": "SunSwap V4 executor",
             "contractsRepo": "Contracts repository",
             "walletRepo": "Wallet repository"
           }
@@ -28840,7 +28840,7 @@
             "minBalance": "Minimale triggersaldo",
             "dailyRelease": "Dagelijkse releaseregel",
             "justMoneyExecutor": "JustMoney Executor",
-            "sunExecutor": "Sun.io V3 Executor"
+            "sunExecutor": "SunSwap V4 Executor"
           },
           "note": "Automatisering kan de route activeren, maar de releasedrempel en het percentage blijven in de contracten staan. Gemak staat buiten de regels, niet erboven."
         },
@@ -28861,7 +28861,7 @@
             {
               "eyebrow": "Uitvoering",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController beheert de buy-side TRX-rail, terwijl LiquidityBootstrapper tokenvoorraad voorbereidt en liquiditeitspaden aan de executorkant triggert."
+              "text": "FourteenLiquidityReserve beheert de buy-side TRX-rail, terwijl LiquidityBootstrapper tokenvoorraad voorbereidt en liquiditeitspaden aan de executorkant triggert."
             },
             {
               "eyebrow": "Custody",
@@ -28894,13 +28894,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Contracts repository",
             "walletRepo": "Wallet repository"
           }
@@ -29184,7 +29184,7 @@
         {
           "eyebrow": "2. Architectuur is uitlegbaar",
           "title": "Controle, liquiditeit en reserves zijn gescheiden",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper en de vault-contracten dragen elk afzonderlijke verantwoordelijkheden. Die scheiding maakt het systeem eenvoudiger te verifiëren, uit te leggen en door te ontwikkelen."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper en de vault-contracten dragen elk afzonderlijke verantwoordelijkheden. Die scheiding maakt het systeem eenvoudiger te verifiëren, uit te leggen en door te ontwikkelen."
         },
         {
           "eyebrow": "3. Groeirails zijn echt",
@@ -29204,7 +29204,7 @@
           "bullets": [
             "FourteenToken mint bij aankoop, lockt elke batch voor 14 dagen en routeert binnenkomende TRX volgens vaste 90 / 7 / 3-aandelen.",
             "FourteenController is de token-eigenaar en slaat ambassador-status, koperbindingen, verwerkte aankoop-ID's en reward-boekhouding op.",
-            "FourteenLiquidityController dwingt een minimum van 100 TRX en een eenmaal-per-UTC-dag 6.43%-releaseregel af.",
+            "FourteenLiquidityReserve dwingt een minimum van 100 TRX en een eenmaal-per-UTC-dag 6.43%-releaseregel af.",
             "LiquidityBootstrapper bereidt executor-saldi voor vóór controller-side uitvoering in plaats van liquiditeitsinputs off-chain te raden."
           ]
         },
@@ -30124,7 +30124,7 @@
           "text": "Największa część trafia do dedykowanego systemu płynności. Harmonogram uwalniania, przechowywanie rezerwy, przygotowanie bootstrapu i wykonanie DEX są odizolowane w oddzielnych rolach.",
           "controller": {
             "label": "Kontroler",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "Uwalnia 6.43% raz dziennie UTC i kontroluje, kiedy płynność może się przemieścić"
           },
           "vault": {
@@ -30140,13 +30140,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "Ścieżka wykonania specyficzna dla DEX dla JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Ścieżka wykonania specyficzna dla DEX dla Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "Ścieżka wykonania specyficzna dla DEX dla SunSwap V4"
             }
           ]
         },
@@ -30315,7 +30315,7 @@
           "rows": [
             {
               "label": "Kontroler",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "Vault rezerwy",
@@ -30331,7 +30331,7 @@
             },
             {
               "label": "Ścieżki DEX",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -30472,8 +30472,8 @@
             },
             {
               "label": "Rdzeń",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -30493,17 +30493,17 @@
             {
               "label": "Wykonanie",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Wykonanie",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Wykonanie",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -31156,7 +31156,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Saldo kontrolera",
-            "meta": "TRX obecnie oczekujący w FourteenLiquidityController."
+            "meta": "TRX obecnie oczekujący w FourteenLiquidityReserve."
           },
           "nextRelease": {
             "label": "Następne uwolnienie",
@@ -31240,7 +31240,7 @@
             "bullets": [
               "Krok 1: bootstrapper sprawdza okno kontrolera i oblicza dozwoloną wielkość uwolnienia.",
               "Krok 2: bootstrapper uzupełnia 4TEEN po stronie wykonawcy z FourteenVault, zanim uruchomi się odnoga po stronie rynku.",
-              "Krok 3: kontroler wykonuje uwolnienie i dzieli przepływ 50 / 50 pomiędzy JustMoney i Sun.io V3."
+              "Krok 3: kontroler wykonuje uwolnienie i dzieli przepływ 50 / 50 pomiędzy JustMoney i SunSwap V4."
             ]
           },
           "cards": [
@@ -31282,7 +31282,7 @@
             "text": "Te salda 4TEEN należy odczytywać jako roboczy zapas po stronie rezerwy. Nie są to zwykłe salda portfela i nie powinny być przedstawiane jak podaż swobodnie krążąca w obiegu.",
             "bullets": [
               "Zapas skarbca jest uzupełniany w ścieżce bootstrappera, zanim kontroler wykona operację.",
-              "JustMoney i Sun.io V3 otrzymują przygotowane salda tylko wtedy, gdy trasa jest prawidłowa.",
+              "JustMoney i SunSwap V4 otrzymują przygotowane salda tylko wtedy, gdy trasa jest prawidłowa.",
               "Powiernictwo rezerwy, TRX kontrolera i miejsca docelowe wykonawców to oddzielne warstwy tego samego silnika."
             ]
           },
@@ -31294,7 +31294,7 @@
             },
             {
               "key": "sun",
-              "title": "Ścieżka Sun.io V3",
+              "title": "Ścieżka SunSwap V4",
               "body": "Wykonawca B bierze drugą połowę i kieruje ją przez ścieżkę skoncentrowanej płynności z własną przygotowaną stroną tokenową."
             }
           ],
@@ -31305,10 +31305,10 @@
           "title": "Otwórz warstwę dowodową",
           "body": "Przejdź bezpośrednio od opisu do szyn pod spodem: kontraktu kontrolera, trasy bootstrappera, kontraktów wykonawców oraz implementacji portfela, która udostępnia zarówno automatyzację, jak i ręczne wyzwolenie.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "Wykonawca JustMoney",
-            "sunV3": "Wykonawca Sun.io V3",
+            "sunV3": "Wykonawca SunSwap V4",
             "contractsRepo": "Repozytorium kontraktów",
             "walletRepo": "Repozytorium portfela"
           }
@@ -32142,7 +32142,7 @@
             "minBalance": "Minimalne saldo wyzwalające",
             "dailyRelease": "Dzienna reguła zwalniania",
             "justMoneyExecutor": "Executor JustMoney",
-            "sunExecutor": "Executor Sun.io V3"
+            "sunExecutor": "Executor SunSwap V4"
           },
           "note": "Automatyzacja może uruchomić ścieżkę, ale próg zwolnienia i procent nadal znajdują się w kontraktach. Wygoda jest poza regułami, a nie ponad nimi."
         },
@@ -32163,7 +32163,7 @@
             {
               "eyebrow": "Wykonanie",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController utrzymuje szynę TRX po stronie zakupów, podczas gdy LiquidityBootstrapper przygotowuje zapas tokenów i uruchamia ścieżki płynności po stronie executorów."
+              "text": "FourteenLiquidityReserve utrzymuje szynę TRX po stronie zakupów, podczas gdy LiquidityBootstrapper przygotowuje zapas tokenów i uruchamia ścieżki płynności po stronie executorów."
             },
             {
               "eyebrow": "Custody",
@@ -32196,13 +32196,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Repozytorium kontraktów",
             "walletRepo": "Repozytorium portfela"
           }
@@ -32486,7 +32486,7 @@
         {
           "eyebrow": "2. Architektura jest zrozumiała",
           "title": "Kontrola, płynność i rezerwy są rozdzielone",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper i kontrakty skarbców mają odrębne odpowiedzialności. Ten podział ułatwia weryfikację, wyjaśnianie i rozwijanie systemu."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper i kontrakty skarbców mają odrębne odpowiedzialności. Ten podział ułatwia weryfikację, wyjaśnianie i rozwijanie systemu."
         },
         {
           "eyebrow": "3. Szyny wzrostu są realne",
@@ -32506,7 +32506,7 @@
           "bullets": [
             "FourteenToken mintuje przy zakupie, blokuje każdą partię na 14 dni i kieruje przychodzące TRX według stałych udziałów 90 / 7 / 3.",
             "FourteenController jest właścicielem tokena i przechowuje stan ambasadorów, powiązania kupujących, przetworzone identyfikatory zakupów oraz rozliczanie nagród.",
-            "FourteenLiquidityController egzekwuje minimum 100 TRX oraz zasadę uwalniania 6.43% raz na dobę UTC.",
+            "FourteenLiquidityReserve egzekwuje minimum 100 TRX oraz zasadę uwalniania 6.43% raz na dobę UTC.",
             "LiquidityBootstrapper przygotowuje salda executorów przed wykonaniem po stronie kontrolera, zamiast zgadywać wejścia płynności off-chain."
           ]
         },
@@ -33426,7 +33426,7 @@
           "text": "تنتقل الحصة الأكبر إلى نظام سيولة مخصص. يتم عزل توقيت الإفراج، وتخزين الاحتياطي، وتحضير الإطلاق، وتنفيذ DEX في أدوار منفصلة.",
           "controller": {
             "label": "المتحكم",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "يفرج عن 6.43% مرة واحدة يوميًا حسب UTC ويتحكم في وقت إمكانية تحرك السيولة"
           },
           "vault": {
@@ -33442,13 +33442,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "مسار تنفيذ مخصص لـ DEX من أجل JustMoney"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "مسار تنفيذ مخصص لـ DEX من أجل Sun.io V3"
+              "title": "SunV4LiquidityExecutor",
+              "text": "مسار تنفيذ مخصص لـ DEX من أجل SunSwap V4"
             }
           ]
         },
@@ -33617,7 +33617,7 @@
           "rows": [
             {
               "label": "المتحكم",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "خزنة الاحتياطي",
@@ -33633,7 +33633,7 @@
             },
             {
               "label": "مسارات DEX",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -33774,8 +33774,8 @@
             },
             {
               "label": "أساسي",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "خزنة",
@@ -33795,17 +33795,17 @@
             {
               "label": "تنفيذ",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "تنفيذ",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "تنفيذ",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -34458,7 +34458,7 @@
         "stats": {
           "controllerBalance": {
             "label": "رصيد المتحكّم",
-            "meta": "TRX الموجود حالياً داخل FourteenLiquidityController بانتظار التنفيذ."
+            "meta": "TRX الموجود حالياً داخل FourteenLiquidityReserve بانتظار التنفيذ."
           },
           "nextRelease": {
             "label": "الإطلاق التالي",
@@ -34542,7 +34542,7 @@
             "bullets": [
               "الخطوة 1: يتحقق الممهّد من نافذة المتحكّم ويحسب حجم الإطلاق المسموح.",
               "الخطوة 2: يعزز الممهّد 4TEEN على جانب المنفذ من FourteenVault قبل تشغيل ساق جانب السوق.",
-              "الخطوة 3: ينفذ المتحكّم الإطلاق ويقسم التدفق 50 / 50 بين JustMoney و Sun.io V3."
+              "الخطوة 3: ينفذ المتحكّم الإطلاق ويقسم التدفق 50 / 50 بين JustMoney و SunSwap V4."
             ]
           },
           "cards": [
@@ -34584,7 +34584,7 @@
             "text": "ينبغي قراءة أرصدة 4TEEN هذه كمخزون تشغيلي على جانب الاحتياطي. فهي ليست أرصدة محافظ عادية، ولا ينبغي تصويرها كمعروض متداول بحرية.",
             "bullets": [
               "يتم تزويد مخزون الخزنة داخل مسار الممهّد قبل أن ينفذ المتحكّم.",
-              "يتلقى JustMoney و Sun.io V3 أرصدة مجهزة فقط عندما يكون المسار صالحاً.",
+              "يتلقى JustMoney و SunSwap V4 أرصدة مجهزة فقط عندما يكون المسار صالحاً.",
               "حفظ الاحتياطي، و TRX المتحكّم، ووجهات المنفذين هي طبقات منفصلة من المحرك نفسه."
             ]
           },
@@ -34596,7 +34596,7 @@
             },
             {
               "key": "sun",
-              "title": "مسار Sun.io V3",
+              "title": "مسار SunSwap V4",
               "body": "يأخذ المنفذ B النصف الآخر ويمرره عبر مسار السيولة المركزة مع جانب التوكنات المجهز الخاص به."
             }
           ],
@@ -34607,10 +34607,10 @@
           "title": "افتح طبقة الإثبات",
           "body": "انتقل مباشرة من القصة إلى القضبان التي تحتها: عقد المتحكّم، ومسار الممهّد، وعقود المنفذين، وتنفيذ المحفظة الذي يعرض الأتمتة والتشغيل اليدوي معاً.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "منفذ JustMoney",
-            "sunV3": "منفذ Sun.io V3",
+            "sunV3": "منفذ SunSwap V4",
             "contractsRepo": "مستودع العقود",
             "walletRepo": "مستودع المحفظة"
           }
@@ -35444,7 +35444,7 @@
             "minBalance": "الحد الأدنى لرصيد التشغيل",
             "dailyRelease": "قاعدة التحرير اليومية",
             "justMoneyExecutor": "منفذ JustMoney",
-            "sunExecutor": "منفذ Sun.io V3"
+            "sunExecutor": "منفذ SunSwap V4"
           },
           "note": "يمكن للأتمتة أن توقظ المسار، لكن عتبة التحرير والنسبة المئوية لا تزالان موجودتين داخل العقود. الراحة تقع خارج القواعد، لا فوقها."
         },
@@ -35465,7 +35465,7 @@
             {
               "eyebrow": "التنفيذ",
               "title": "حزمة السيولة",
-              "text": "يحتفظ FourteenLiquidityController بمسار TRX الخاص بجانب الشراء، بينما يجهّز LiquidityBootstrapper مخزون التوكن ويشغّل مسارات السيولة من جانب المنفذين."
+              "text": "يحتفظ FourteenLiquidityReserve بمسار TRX الخاص بجانب الشراء، بينما يجهّز LiquidityBootstrapper مخزون التوكن ويشغّل مسارات السيولة من جانب المنفذين."
             },
             {
               "eyebrow": "الحفظ",
@@ -35498,13 +35498,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "مستودع العقود",
             "walletRepo": "مستودع المحفظة"
           }
@@ -35788,7 +35788,7 @@
         {
           "eyebrow": "2. البنية قابلة للشرح",
           "title": "تم فصل التحكم والسيولة والاحتياطيات",
-          "body": "يحمل كل من FourteenToken وFourteenController وFourteenLiquidityController وLiquidityBootstrapper وعقود الخزائن مسؤوليات مميزة. هذا الفصل يجعل النظام أسهل في التحقق والشرح والتطوير."
+          "body": "يحمل كل من FourteenToken وFourteenController وFourteenLiquidityReserve وLiquidityBootstrapper وعقود الخزائن مسؤوليات مميزة. هذا الفصل يجعل النظام أسهل في التحقق والشرح والتطوير."
         },
         {
           "eyebrow": "3. مسارات النمو حقيقية",
@@ -35808,7 +35808,7 @@
           "bullets": [
             "يقوم FourteenToken بالسكّ عند الشراء، ويقفل كل دفعة لمدة 14 يوماً، ويوجه TRX الوارد وفق حصص ثابتة 90 / 7 / 3.",
             "FourteenController هو مالك الرمز ويخزن حالة السفراء، وروابط المشترين، ومعرفات الشراء المعالجة، ومحاسبة المكافآت.",
-            "يفرض FourteenLiquidityController حداً أدنى قدره 100 TRX وقاعدة تحرير 6.43% مرة واحدة لكل يوم UTC.",
+            "يفرض FourteenLiquidityReserve حداً أدنى قدره 100 TRX وقاعدة تحرير 6.43% مرة واحدة لكل يوم UTC.",
             "يُعدّ LiquidityBootstrapper أرصدة المنفذين قبل التنفيذ على جانب المتحكم بدلاً من تخمين مدخلات السيولة خارج السلسلة."
           ]
         },
@@ -36728,7 +36728,7 @@
           "text": "सबसे बड़ा हिस्सा एक समर्पित लिक्विडिटी सिस्टम में जाता है। रिलीज़ टाइमिंग, रिज़र्व स्टोरेज, बूटस्ट्रैप तैयारी और DEX एक्ज़ीक्यूशन को अलग-अलग भूमिकाओं में पृथक किया गया है।",
           "controller": {
             "label": "कंट्रोलर",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "प्रत्येक UTC दिन में एक बार 6.43% रिलीज़ करता है और नियंत्रित करता है कि लिक्विडिटी कब मूव हो सकती है"
           },
           "vault": {
@@ -36744,13 +36744,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "JustMoney के लिए DEX-विशिष्ट एक्ज़ीक्यूशन पाथ"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Sun.io V3 के लिए DEX-विशिष्ट एक्ज़ीक्यूशन पाथ"
+              "title": "SunV4LiquidityExecutor",
+              "text": "SunSwap V4 के लिए DEX-विशिष्ट एक्ज़ीक्यूशन पाथ"
             }
           ]
         },
@@ -36919,7 +36919,7 @@
           "rows": [
             {
               "label": "कंट्रोलर",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "रिज़र्व वॉल्ट",
@@ -36935,7 +36935,7 @@
             },
             {
               "label": "DEX पाथ",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -37076,8 +37076,8 @@
             },
             {
               "label": "कोर",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "Vault",
@@ -37097,17 +37097,17 @@
             {
               "label": "Execution",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "Execution",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "Execution",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -37760,7 +37760,7 @@
         "stats": {
           "controllerBalance": {
             "label": "Controller Balance",
-            "meta": "TRX जो अभी FourteenLiquidityController के अंदर प्रतीक्षा कर रहा है।"
+            "meta": "TRX जो अभी FourteenLiquidityReserve के अंदर प्रतीक्षा कर रहा है।"
           },
           "nextRelease": {
             "label": "Next Release",
@@ -37844,7 +37844,7 @@
             "bullets": [
               "Step 1: bootstrapper controller window check करता है और allowed release size compute करता है।",
               "Step 2: market-side leg चलने से पहले bootstrapper, FourteenVault से executor-side 4TEEN top up करता है।",
-              "Step 3: controller release execute करता है और flow को JustMoney और Sun.io V3 में 50 / 50 split करता है।"
+              "Step 3: controller release execute करता है और flow को JustMoney और SunSwap V4 में 50 / 50 split करता है।"
             ]
           },
           "cards": [
@@ -37886,7 +37886,7 @@
             "text": "इन 4TEEN balances को reserve-side working inventory के रूप में पढ़ा जाना चाहिए। ये ordinary wallet balances नहीं हैं और इन्हें freely circulating supply की तरह frame नहीं किया जाना चाहिए।",
             "bullets": [
               "Controller execute करने से पहले vault inventory bootstrapper path में topped की जाती है।",
-              "JustMoney और Sun.io V3 को prepared balances केवल तब मिलते हैं जब route valid होता है।",
+              "JustMoney और SunSwap V4 को prepared balances केवल तब मिलते हैं जब route valid होता है।",
               "Reserve custody, controller TRX और executor destinations एक ही engine की अलग-अलग layers हैं।"
             ]
           },
@@ -37898,7 +37898,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3 path",
+              "title": "SunSwap V4 path",
               "body": "Executor B दूसरा आधा हिस्सा लेता है और उसे अपने prepared token side के साथ concentrated-liquidity path से route करता है।"
             }
           ],
@@ -37909,10 +37909,10 @@
           "title": "Proof layer खोलें",
           "body": "Story से सीधे उसके नीचे की rails पर जाएँ: controller contract, bootstrapper route, executor contracts और wallet implementation, जो automation और manual trigger दोनों expose करता है।",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney executor",
-            "sunV3": "Sun.io V3 executor",
+            "sunV3": "SunSwap V4 executor",
             "contractsRepo": "Contracts repository",
             "walletRepo": "Wallet repository"
           }
@@ -38746,7 +38746,7 @@
             "minBalance": "Minimum Trigger Balance",
             "dailyRelease": "Daily Release Rule",
             "justMoneyExecutor": "JustMoney Executor",
-            "sunExecutor": "Sun.io V3 Executor"
+            "sunExecutor": "SunSwap V4 Executor"
           },
           "note": "Automation route को wake up कर सकता है, लेकिन release threshold और percentage अभी भी contracts में रहते हैं. Convenience rules के बाहर बैठती है, उनके ऊपर नहीं."
         },
@@ -38767,7 +38767,7 @@
             {
               "eyebrow": "Execution",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController buy-side TRX rail hold करता है, जबकि LiquidityBootstrapper token inventory prepare करता है और executor-side liquidity paths trigger करता है."
+              "text": "FourteenLiquidityReserve buy-side TRX rail hold करता है, जबकि LiquidityBootstrapper token inventory prepare करता है और executor-side liquidity paths trigger करता है."
             },
             {
               "eyebrow": "Custody",
@@ -38800,13 +38800,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Contracts repository",
             "walletRepo": "Wallet repository"
           }
@@ -39090,7 +39090,7 @@
         {
           "eyebrow": "2. आर्किटेक्चर समझाने योग्य है",
           "title": "कंट्रोल, लिक्विडिटी, और रिज़र्व अलग-अलग हैं",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper, और वॉल्ट कॉन्ट्रैक्ट्स में से हर एक की अलग जिम्मेदारियाँ हैं। यह पृथक्करण सिस्टम को सत्यापित, समझाने, और विकसित करने में आसान बनाता है।"
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper, और वॉल्ट कॉन्ट्रैक्ट्स में से हर एक की अलग जिम्मेदारियाँ हैं। यह पृथक्करण सिस्टम को सत्यापित, समझाने, और विकसित करने में आसान बनाता है।"
         },
         {
           "eyebrow": "3. ग्रोथ रेल्स वास्तविक हैं",
@@ -39110,7 +39110,7 @@
           "bullets": [
             "FourteenToken खरीद पर मिंट करता है, हर बैच को 14 दिनों के लिए लॉक करता है, और आने वाले TRX को निश्चित 90 / 7 / 3 हिस्सों के अनुसार रूट करता है।",
             "FourteenController टोकन ओनर है और एम्बेसडर स्टेट, खरीदार बाइंडिंग, प्रोसेस्ड खरीद IDs, और रिवॉर्ड अकाउंटिंग स्टोर करता है।",
-            "FourteenLiquidityController 100 TRX न्यूनतम और प्रति UTC-दिन एक बार 6.43% रिलीज़ नियम लागू करता है।",
+            "FourteenLiquidityReserve 100 TRX न्यूनतम और प्रति UTC-दिन एक बार 6.43% रिलीज़ नियम लागू करता है।",
             "LiquidityBootstrapper ऑफ-चेन लिक्विडिटी इनपुट का अनुमान लगाने के बजाय कंट्रोलर-साइड निष्पादन से पहले एक्ज़ीक्यूटर बैलेंस तैयार करता है।"
           ]
         },
@@ -40030,7 +40030,7 @@
           "text": "最大の配分は専用の流動性システムへ移動します。リリースタイミング、リザーブ保管、ブートストラップ準備、DEX実行は別々の役割に分離されています。",
           "controller": {
             "label": "コントローラー",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "UTC日ごとに1回6.43%をリリースし、流動性がいつ移動できるかを制御します"
           },
           "vault": {
@@ -40046,13 +40046,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "JustMoney向けのDEX固有の実行パス"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Sun.io V3向けのDEX固有の実行パス"
+              "title": "SunV4LiquidityExecutor",
+              "text": "SunSwap V4向けのDEX固有の実行パス"
             }
           ]
         },
@@ -40221,7 +40221,7 @@
           "rows": [
             {
               "label": "コントローラー",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "リザーブ保管庫",
@@ -40237,7 +40237,7 @@
             },
             {
               "label": "DEXパス",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -40378,8 +40378,8 @@
             },
             {
               "label": "コア",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "保管庫",
@@ -40399,17 +40399,17 @@
             {
               "label": "実行",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "実行",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "実行",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -41062,7 +41062,7 @@
         "stats": {
           "controllerBalance": {
             "label": "コントローラー残高",
-            "meta": "FourteenLiquidityController内で現在待機しているTRX。"
+            "meta": "FourteenLiquidityReserve内で現在待機しているTRX。"
           },
           "nextRelease": {
             "label": "次回リリース",
@@ -41146,7 +41146,7 @@
             "bullets": [
               "ステップ1: ブートストラッパーがコントローラーウィンドウを確認し、許可されたリリースサイズを計算します。",
               "ステップ2: マーケット側のレッグが実行される前に、ブートストラッパーがFourteenVaultからエグゼキューター側の4TEENを補充します。",
-              "ステップ3: コントローラーがリリースを実行し、JustMoneyとSun.io V3に50 / 50でフローを分割します。"
+              "ステップ3: コントローラーがリリースを実行し、JustMoneyとSunSwap V4に50 / 50でフローを分割します。"
             ]
           },
           "cards": [
@@ -41188,7 +41188,7 @@
             "text": "これらの4TEEN残高は、リザーブ側の稼働在庫として読むべきです。通常のウォレット残高ではなく、自由に流通する供給量のように扱うべきではありません。",
             "bullets": [
               "コントローラーが実行する前に、Vault在庫がブートストラッパーパスへ補充されます。",
-              "JustMoneyとSun.io V3は、ルートが有効な場合にのみ準備済み残高を受け取ります。",
+              "JustMoneyとSunSwap V4は、ルートが有効な場合にのみ準備済み残高を受け取ります。",
               "リザーブ保管、コントローラーTRX、エグゼキューターの宛先は、同じエンジン内の別々のレイヤーです。"
             ]
           },
@@ -41200,7 +41200,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3パス",
+              "title": "SunSwap V4パス",
               "body": "Executor Bはもう半分を受け取り、独自に準備されたトークン側とともに集中流動性パスを通してルーティングします。"
             }
           ],
@@ -41211,10 +41211,10 @@
           "title": "証明レイヤーを開く",
           "body": "ストーリーから、その下にあるレールへ直接移動できます。コントローラーコントラクト、ブートストラッパールート、エグゼキューターコントラクト、そして自動化と手動トリガーの両方を公開するウォレット実装です。",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney executor",
-            "sunV3": "Sun.io V3 executor",
+            "sunV3": "SunSwap V4 executor",
             "contractsRepo": "コントラクトリポジトリ",
             "walletRepo": "ウォレットリポジトリ"
           }
@@ -42048,7 +42048,7 @@
             "minBalance": "Minimum Trigger Balance",
             "dailyRelease": "Daily Release Rule",
             "justMoneyExecutor": "JustMoney Executor",
-            "sunExecutor": "Sun.io V3 Executor"
+            "sunExecutor": "SunSwap V4 Executor"
           },
           "note": "自動化によってルートを起動できますが、リリースしきい値と割合は依然としてコントラクト内にあります。利便性はルールの外側にあり、ルールの上位にあるわけではありません。"
         },
@@ -42069,7 +42069,7 @@
             {
               "eyebrow": "実行",
               "title": "Liquidity Stack",
-              "text": "FourteenLiquidityController は購入側の TRX レールを保持し、LiquidityBootstrapper はトークン在庫を準備して、Executor 側の流動性経路をトリガーします。"
+              "text": "FourteenLiquidityReserve は購入側の TRX レールを保持し、LiquidityBootstrapper はトークン在庫を準備して、Executor 側の流動性経路をトリガーします。"
             },
             {
               "eyebrow": "カストディ",
@@ -42102,13 +42102,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "Contracts リポジトリ",
             "walletRepo": "Wallet リポジトリ"
           }
@@ -42392,7 +42392,7 @@
         {
           "eyebrow": "2. アーキテクチャは説明可能",
           "title": "制御、流動性、リザーブは分離されています",
-          "body": "FourteenToken、FourteenController、FourteenLiquidityController、LiquidityBootstrapper、ボールトコントラクトは、それぞれ異なる責任を担っています。その分離により、システムは検証、説明、進化がしやすくなります。"
+          "body": "FourteenToken、FourteenController、FourteenLiquidityReserve、LiquidityBootstrapper、ボールトコントラクトは、それぞれ異なる責任を担っています。その分離により、システムは検証、説明、進化がしやすくなります。"
         },
         {
           "eyebrow": "3. 成長レールは実在しています",
@@ -42412,7 +42412,7 @@
           "bullets": [
             "FourteenToken は購入時にミントし、各バッチを14日間ロックし、受け取った TRX を固定の 90 / 7 / 3 の割合でルーティングします。",
             "FourteenController はトークン所有者であり、アンバサダー状態、購入者バインディング、処理済み購入 ID、報酬会計を保存します。",
-            "FourteenLiquidityController は、100 TRX の最小条件と、UTC日ごとに1回の 6.43% リリースルールを強制します。",
+            "FourteenLiquidityReserve は、100 TRX の最小条件と、UTC日ごとに1回の 6.43% リリースルールを強制します。",
             "LiquidityBootstrapper は、オフチェーンで流動性入力を推測するのではなく、コントローラー側の実行前にエグゼキューター残高を準備します。"
           ]
         },
@@ -43332,7 +43332,7 @@
           "text": "最大份额进入专用流动性系统。释放时间、储备存储、启动准备和 DEX 执行被隔离到不同角色中。",
           "controller": {
             "label": "控制器",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "按 UTC 每日释放一次 6.43%，并控制流动性何时可以移动"
           },
           "vault": {
@@ -43348,13 +43348,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "JustMoney 的 DEX 专用执行路径"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Sun.io V3 的 DEX 专用执行路径"
+              "title": "SunV4LiquidityExecutor",
+              "text": "SunSwap V4 的 DEX 专用执行路径"
             }
           ]
         },
@@ -43523,7 +43523,7 @@
           "rows": [
             {
               "label": "控制器",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "储备金库",
@@ -43539,7 +43539,7 @@
             },
             {
               "label": "DEX 路径",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -43680,8 +43680,8 @@
             },
             {
               "label": "核心",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "金库",
@@ -43701,17 +43701,17 @@
             {
               "label": "执行",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "执行",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "执行",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -44364,7 +44364,7 @@
         "stats": {
           "controllerBalance": {
             "label": "控制器余额",
-            "meta": "当前等待在 FourteenLiquidityController 内的 TRX。"
+            "meta": "当前等待在 FourteenLiquidityReserve 内的 TRX。"
           },
           "nextRelease": {
             "label": "下一次释放",
@@ -44448,7 +44448,7 @@
             "bullets": [
               "步骤 1：bootstrapper 检查控制器窗口并计算允许的释放规模。",
               "步骤 2：在市场侧路径运行之前，bootstrapper 从 FourteenVault 为执行器侧补足 4TEEN。",
-              "步骤 3：控制器执行释放，并将流量按 50 / 50 拆分到 JustMoney 和 Sun.io V3。"
+              "步骤 3：控制器执行释放，并将流量按 50 / 50 拆分到 JustMoney 和 SunSwap V4。"
             ]
           },
           "cards": [
@@ -44490,7 +44490,7 @@
             "text": "这些 4TEEN 余额应被理解为储备侧的工作库存。它们不是普通钱包余额，也不应被描述为可自由流通供应。",
             "bullets": [
               "在控制器执行之前，Vault 库存会被补入 bootstrapper 路径。",
-              "只有当路由有效时，JustMoney 和 Sun.io V3 才会接收已准备好的余额。",
+              "只有当路由有效时，JustMoney 和 SunSwap V4 才会接收已准备好的余额。",
               "储备托管、控制器 TRX 和执行器目的地是同一个引擎的不同层。"
             ]
           },
@@ -44502,7 +44502,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3 路径",
+              "title": "SunSwap V4 路径",
               "body": "Executor B 接收另一半，并通过集中流动性路径进行路由，同时使用其自身已准备好的代币侧。"
             }
           ],
@@ -44513,10 +44513,10 @@
           "title": "打开证明层",
           "body": "从叙述直接跳转到底层轨道：控制器合约、bootstrapper 路由、执行器合约，以及同时暴露自动化和手动触发的钱包实现。",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney 执行器",
-            "sunV3": "Sun.io V3 执行器",
+            "sunV3": "SunSwap V4 执行器",
             "contractsRepo": "合约 repository",
             "walletRepo": "钱包 repository"
           }
@@ -45350,7 +45350,7 @@
             "minBalance": "最低触发余额",
             "dailyRelease": "每日释放规则",
             "justMoneyExecutor": "JustMoney 执行器",
-            "sunExecutor": "Sun.io V3 执行器"
+            "sunExecutor": "SunSwap V4 执行器"
           },
           "note": "自动化可以唤醒这条路径，但释放阈值和比例仍然存在于合约中。便利性位于规则之外，而不是凌驾于规则之上。"
         },
@@ -45371,7 +45371,7 @@
             {
               "eyebrow": "执行",
               "title": "流动性栈",
-              "text": "FourteenLiquidityController 持有买入侧 TRX 轨道，而 LiquidityBootstrapper 准备代币库存并触发执行器侧的流动性路径。"
+              "text": "FourteenLiquidityReserve 持有买入侧 TRX 轨道，而 LiquidityBootstrapper 准备代币库存并触发执行器侧的流动性路径。"
             },
             {
               "eyebrow": "托管",
@@ -45404,13 +45404,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "合约仓库",
             "walletRepo": "钱包仓库"
           }
@@ -45694,7 +45694,7 @@
         {
           "eyebrow": "2. 架构可解释",
           "title": "控制、流动性和储备相互分离",
-          "body": "FourteenToken、FourteenController、FourteenLiquidityController、LiquidityBootstrapper 和金库合约各自承担不同职责。这种分离让系统更易于验证、解释和演进。"
+          "body": "FourteenToken、FourteenController、FourteenLiquidityReserve、LiquidityBootstrapper 和金库合约各自承担不同职责。这种分离让系统更易于验证、解释和演进。"
         },
         {
           "eyebrow": "3. 增长轨道是真实的",
@@ -45714,7 +45714,7 @@
           "bullets": [
             "FourteenToken 在购买时铸造，将每个批次锁定 14 天，并按固定的 90 / 7 / 3 份额路由进入的 TRX。",
             "FourteenController 是代币所有者，并存储大使状态、买家绑定、已处理购买 ID 和奖励核算。",
-            "FourteenLiquidityController 执行 100 TRX 最低门槛和每 UTC 日一次的 6.43% 释放规则。",
+            "FourteenLiquidityReserve 执行 100 TRX 最低门槛和每 UTC 日一次的 6.43% 释放规则。",
             "LiquidityBootstrapper 在控制器侧执行之前准备执行者余额，而不是在链下猜测流动性输入。"
           ]
         },
@@ -46634,7 +46634,7 @@
           "text": "가장 큰 비율이 전용 유동성 시스템으로 이동합니다. 해제 타이밍, 준비 저장, 부트스트랩 준비 및 DEX 실행이 각각 별도의 역할로 격리됩니다.",
           "controller": {
             "label": "컨트롤러",
-            "title": "FourteenLiquidityController",
+            "title": "FourteenLiquidityReserve",
             "text": "매일 UTC 기준으로 6.43%를 한 번 방출하고 유동성이 언제 이동할 수 있는지를 제어합니다."
           },
           "vault": {
@@ -46650,13 +46650,13 @@
           "executors": [
             {
               "label": "50%",
-              "title": "LiquidityExecutorJustMoney",
+              "title": "FourteenJustMoneyExecutor",
               "text": "JustMoney를 위한 DEX 특정 실행 경로"
             },
             {
               "label": "50%",
-              "title": "LiquidityExecutorSunV3",
-              "text": "Sun.io V3를 위한 DEX 특정 실행 경로"
+              "title": "SunV4LiquidityExecutor",
+              "text": "SunSwap V4를 위한 DEX 특정 실행 경로"
             }
           ]
         },
@@ -46825,7 +46825,7 @@
           "rows": [
             {
               "label": "컨트롤러",
-              "value": "FourteenLiquidityController"
+              "value": "FourteenLiquidityReserve"
             },
             {
               "label": "예약 금고",
@@ -46841,7 +46841,7 @@
             },
             {
               "label": "DEX 경로",
-              "value": "JustMoney + Sun.io V3"
+              "value": "JustMoney + SunSwap V4"
             }
           ]
         },
@@ -46982,8 +46982,8 @@
             },
             {
               "label": "핵심",
-              "value": "FourteenLiquidityController",
-              "href": "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ"
+              "value": "FourteenLiquidityReserve",
+              "href": "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
             },
             {
               "label": "금고",
@@ -47003,17 +47003,17 @@
             {
               "label": "실행",
               "value": "LiquidityBootstrapper",
-              "href": "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc"
+              "href": "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa"
             },
             {
               "label": "실행",
-              "value": "LiquidityExecutorSunV3",
-              "href": "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh"
+              "value": "SunV4LiquidityExecutor",
+              "href": "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
             },
             {
               "label": "실행",
-              "value": "LiquidityExecutorJustMoney",
-              "href": "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F"
+              "value": "FourteenJustMoneyExecutor",
+              "href": "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
             }
           ]
         },
@@ -47666,7 +47666,7 @@
         "stats": {
           "controllerBalance": {
             "label": "관리자 잔액",
-            "meta": "현재 FourteenLiquidityController 내에 대기 중인 TRX."
+            "meta": "현재 FourteenLiquidityReserve 내에 대기 중인 TRX."
           },
           "nextRelease": {
             "label": "다음 릴리스",
@@ -47750,7 +47750,7 @@
             "bullets": [
               "1단계: 부트스트래퍼가 관리자 창을 확인하고 허용된 릴리스 크기를 계산합니다.",
               "2단계: 부트스트래퍼가 시장 측 다리가 실행되기 전에 FourteenVault에서 실행자 측 4TEEN을 보충합니다.",
-              "3단계: 관리자가 릴리스를 실행하고 흐름을 JustMoney와 Sun.io V3에 대해 50 / 50으로 분할합니다."
+              "3단계: 관리자가 릴리스를 실행하고 흐름을 JustMoney와 SunSwap V4에 대해 50 / 50으로 분할합니다."
             ]
           },
           "cards": [
@@ -47792,7 +47792,7 @@
             "text": "이 4TEEN 잔액은 예비 측의 작업 인벤토리로 읽어야 합니다. 그것들은 일반적인 지갑 잔액이 아니며 자유롭게 유통되는 공급처럼 프레임을 잡아서는 안 됩니다.",
             "bullets": [
               "금고 인벤토리는 컨트롤러가 실행되기 전에 부트스트랩 경로에 입력됩니다.",
-              "JustMoney와 Sun.io V3는 경로가 유효할 때만 준비된 잔액을 수신합니다.",
+              "JustMoney와 SunSwap V4는 경로가 유효할 때만 준비된 잔액을 수신합니다.",
               "예비 보관, 컨트롤러 TRX, 그리고 실행자 목적지는 동일한 엔진의 별도 레이어입니다."
             ]
           },
@@ -47804,7 +47804,7 @@
             },
             {
               "key": "sun",
-              "title": "Sun.io V3 경로",
+              "title": "SunSwap V4 경로",
               "body": "실행자 B는 나머지 절반을 가져가고 자신의 준비된 토큰 측과 함께 집중 유동성 경로를 통해 라우팅합니다."
             }
           ],
@@ -47815,10 +47815,10 @@
           "title": "증명 레이어 열기",
           "body": "이야기에서 바로 밑에 있는 레일로 점프하세요: 컨트롤러 계약, 부트스트랩 경로, 실행자 계약, 그리고 자동화와 수동 트리거를 모두 노출하는 지갑 구현.",
           "labels": {
-            "controller": "FourteenLiquidityController",
+            "controller": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "justMoney": "JustMoney 실행자",
-            "sunV3": "Sun.io V3 실행자",
+            "sunV3": "SunSwap V4 실행자",
             "contractsRepo": "계약 저장소",
             "walletRepo": "지갑 저장소"
           }
@@ -48652,7 +48652,7 @@
             "minBalance": "최소 트리거 잔액",
             "dailyRelease": "일일 릴리즈 규칙",
             "justMoneyExecutor": "JustMoney 실행자",
-            "sunExecutor": "Sun.io V3 실행자"
+            "sunExecutor": "SunSwap V4 실행자"
           },
           "note": "자동화는 경로를 각성할 수 있지만, 릴리즈 임계값과 비율은 여전히 계약 안에 존재합니다. 편리함은 규칙 위가 아니라 외부에 존재합니다."
         },
@@ -48673,7 +48673,7 @@
             {
               "eyebrow": "실행",
               "title": "유동성 스택",
-              "text": "FourteenLiquidityController는 구매 측 TRX 레일을 관리하고, LiquidityBootstrapper는 토큰 재고를 준비하고 실행자 측 유동성 경로를 트리거합니다."
+              "text": "FourteenLiquidityReserve는 구매 측 TRX 레일을 관리하고, LiquidityBootstrapper는 토큰 재고를 준비하고 실행자 측 유동성 경로를 트리거합니다."
             },
             {
               "eyebrow": "보관",
@@ -48706,13 +48706,13 @@
           "labels": {
             "token": "FourteenToken",
             "controller": "FourteenController",
-            "liquidityController": "FourteenLiquidityController",
+            "liquidityController": "FourteenLiquidityReserve",
             "bootstrapper": "LiquidityBootstrapper",
             "fourteenVault": "FourteenVault",
             "teamLockVault": "TeamLockVault",
             "airdropVault": "AirdropVault",
-            "justMoneyExecutor": "LiquidityExecutorJustMoney",
-            "sunV3Executor": "LiquidityExecutorSunV3",
+            "justMoneyExecutor": "FourteenJustMoneyExecutor",
+            "sunV3Executor": "SunV4LiquidityExecutor",
             "contractsRepo": "계약 리포지토리",
             "walletRepo": "지갑 리포지토리"
           }
@@ -48996,7 +48996,7 @@
         {
           "eyebrow": "2. 아키텍처는 설명 가능합니다",
           "title": "제어, 유동성 및 준비금이 분리되어 있습니다",
-          "body": "FourteenToken, FourteenController, FourteenLiquidityController, LiquidityBootstrapper 및 금고 계약은 각각 고유한 책임을 집니다. 이러한 분리는 시스템을 검증하고 설명하는 것을 더 쉽게 만듭니다."
+          "body": "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper 및 금고 계약은 각각 고유한 책임을 집니다. 이러한 분리는 시스템을 검증하고 설명하는 것을 더 쉽게 만듭니다."
         },
         {
           "eyebrow": "3. 성장 철도가 현실적임",
@@ -49016,7 +49016,7 @@
           "bullets": [
             "FourteenToken은 구매 시 발행되고 각 배치를 14일 동안 잠그며 고정 90 / 7 / 3 비율로 유입되는 TRX를 라우팅합니다.",
             "FourteenController는 토큰 소유자이며 대사 상태, 구매자 바인딩, 처리된 구매 ID 및 보상 회계를 저장합니다.",
-            "FourteenLiquidityController는 100 TRX 최소 및 하루에 한 번 UTC에 6.43% 해제 규칙을 집행합니다.",
+            "FourteenLiquidityReserve는 100 TRX 최소 및 하루에 한 번 UTC에 6.43% 해제 규칙을 집행합니다.",
             "LiquidityBootstrapper는 제어기 측 실행 전에 실행자 잔액을 준비하고 유동성 입력을 오프체인에서 추측하지 않습니다."
           ]
         },

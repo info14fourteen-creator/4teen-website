@@ -57,7 +57,7 @@ const onePagerContentEn: OnePagerContent = {
       eyebrow: "Liquidity",
       title: "Daily controller cadence",
       body:
-        "The Liquidity Controller applies a once-per-UTC-day 6.43% execution rule above its threshold, splitting the route across JustMoney and Sun.io V3 executors.",
+        "The Liquidity Controller applies a once-per-UTC-day 6.43% execution rule above its threshold, splitting the route across JustMoney and SunSwap V4 executors.",
     },
     {
       eyebrow: "Scale path",

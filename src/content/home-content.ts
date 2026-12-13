@@ -526,7 +526,7 @@ const homeContentEn: HomePageContent = {
       text: "The largest share moves into a dedicated liquidity system. Release timing, reserve storage, bootstrap preparation, and DEX execution are isolated into separate roles.",
       controller: {
         label: "Controller",
-        title: "FourteenLiquidityController",
+        title: "FourteenLiquidityReserve",
         text: "Releases 6.43% once per UTC day and controls when liquidity can move",
       },
       vault: {
@@ -542,13 +542,13 @@ const homeContentEn: HomePageContent = {
       executors: [
         {
           label: "50%",
-          title: "LiquidityExecutorJustMoney",
+          title: "FourteenJustMoneyExecutor",
           text: "DEX-specific execution path for JustMoney",
         },
         {
           label: "50%",
-          title: "LiquidityExecutorSunV3",
-          text: "DEX-specific execution path for Sun.io V3",
+          title: "SunV4LiquidityExecutor",
+          text: "DEX-specific execution path for SunSwap V4",
         },
       ],
     },
@@ -672,11 +672,11 @@ const homeContentEn: HomePageContent = {
       title: "Rule-Based Liquidity Flow",
       note: "In the app this shows up as threshold checks, next release context, executor split, contract links, and controller-side history instead of one opaque “liquidity” sentence.",
       rows: [
-        { label: "Controller", value: "FourteenLiquidityController" },
+        { label: "Controller", value: "FourteenLiquidityReserve" },
         { label: "Reserve Vault", value: "FourteenVault" },
         { label: "Preparation Layer", value: "LiquidityBootstrapper" },
         { label: "Execution Split", value: "50% / 50%" },
-        { label: "DEX Paths", value: "JustMoney + Sun.io V3" },
+        { label: "DEX Paths", value: "JustMoney + SunSwap V4" },
       ],
     },
     ambassadors: {
@@ -784,8 +784,8 @@ const homeContentEn: HomePageContent = {
         },
         {
           label: "Core",
-          value: "FourteenLiquidityController",
-          href: "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ",
+          value: "FourteenLiquidityReserve",
+          href: "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV",
         },
         {
           label: "Vault",
@@ -805,17 +805,17 @@ const homeContentEn: HomePageContent = {
         {
           label: "Execution",
           value: "LiquidityBootstrapper",
-          href: "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc",
+          href: "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa",
         },
         {
           label: "Execution",
-          value: "LiquidityExecutorSunV3",
-          href: "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh",
+          value: "SunV4LiquidityExecutor",
+          href: "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr",
         },
         {
           label: "Execution",
-          value: "LiquidityExecutorJustMoney",
-          href: "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F",
+          value: "FourteenJustMoneyExecutor",
+          href: "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok",
         },
       ],
     },

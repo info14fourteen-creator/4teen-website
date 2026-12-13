@@ -174,7 +174,7 @@ export type LiquidityExecutionSnapshot = {
   day: number;
   happenedAt: number;
   justMoneyTrxDisplay: string;
-  sunV3TrxDisplay: string;
+  sunV4TrxDisplay: string;
   totalTrxDisplay: string;
   txId: string;
   txUrl: string;
@@ -213,8 +213,8 @@ export type LiveLiquiditySnapshot = {
 };
 
 export const liquidityVerificationLinks = {
-  bootstrapper: "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc",
-  controller: "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ",
+  bootstrapper: "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa",
+  controller: "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV",
 } as const;
 
 type SwapTargetKey = "TRX" | "USDT";
@@ -309,7 +309,7 @@ export type LiveVerificationSnapshot = {
   liquidityPoolAddress: string;
   airdropAddress: string;
   justMoneyExecutorAddress: string;
-  sunV3ExecutorAddress: string;
+  sunV4ExecutorAddress: string;
   ambassadorsCount: number;
   activeAmbassadorsCount: number;
   boundBuyersCount: number;
@@ -319,11 +319,11 @@ export type LiveVerificationSnapshot = {
 export const verificationLinks = {
   token: "https://tronscan.org/#/token20/TMLXiCW2ZAkvjmn79ZXa4vdHX5BE3n9x4A",
   controller: "https://tronscan.org/#/contract/TF8yhohRfMxsdVRr7fFrYLh5fxK8sAFkeZ",
-  liquidityController: "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ",
-  bootstrapper: "https://tronscan.org/#/contract/TWfUee6qFV91t7KbFdYLEfpi8nprUaJ7dc",
+  liquidityController: "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV",
+  bootstrapper: "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa",
   fourteenVault: "https://tronscan.org/#/contract/TNwkuHA727RZGtpbowH7q5B1yZWk2JEZTq",
   teamLockVault: "https://tronscan.org/#/contract/TYBfbgvMW6awPdZfSSwWoEX3nJjrKWZS3h",
   airdropVault: "https://tronscan.org/#/contract/TV6eXKWCsZ15c3Svz39mRQWtBsqvNNBwpQ",
-  justMoneyExecutor: "https://tronscan.org/#/contract/TWrz68MRTf1m9vv8xpcdMD4z9kjBxiHw7F",
-  sunV3Executor: "https://tronscan.org/#/contract/TU8EwEWg4K594zwThvhTZxqzEuEYuR46xh",
+  justMoneyExecutor: "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok",
+  sunV3Executor: "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr",
 } as const;

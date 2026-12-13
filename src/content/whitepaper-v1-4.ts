@@ -16,6 +16,8 @@ export const whitepaperCurrentDocumentEn = {
 
 ---
 
+> **Mainnet update, December 13, 2026.** The liquidity architecture below describes the May 2026 deployment. The [live liquidity page](/liquidity) lists the current reserve, bootstrapper, JustMoney and SunSwap V4 executors.
+
 ## Summary
 
 ### Token

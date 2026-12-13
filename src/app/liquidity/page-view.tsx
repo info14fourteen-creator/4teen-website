@@ -147,8 +147,10 @@ export async function LiquidityPageView({
   locale?: SupportedSiteLocale;
 }) {
   const content = getLiquidityPageContent(locale);
-  const snapshot =
-    await getServerSiteSnapshot<LiveLiquiditySnapshot>("liquidity");
+  const liveSnapshot = await getServerSiteSnapshot<LiveLiquiditySnapshot>("liquidity");
+  const snapshot = liveSnapshot?.controllerAddress === "TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV"
+    ? liveSnapshot
+    : null;
 
   const heroSignals = content.hero.rotatingLines ?? [];
   const controllerReserve = snapshot?.reserves[0];
@@ -506,7 +508,7 @@ export async function LiquidityPageView({
                               JM {formatCompactMetric(operation.justMoneyTrxDisplay)} TRX
                             </span>
                             <span>
-                              SUN {formatCompactMetric(operation.sunV3TrxDisplay)} TRX
+                              V4 {formatCompactMetric(operation.sunV4TrxDisplay)} TRX
                             </span>
                           </div>
                         </div>
@@ -672,28 +674,24 @@ export async function LiquidityPageView({
                   >
                     {content.sections.verification.labels.bootstrapper}
                   </LoaderLink>
-                  {snapshot?.reserves[1]?.href ? (
-                    <LoaderLink
+                  <LoaderLink
                       className="ft-link"
-                      href={snapshot.reserves[1].href}
+                      href="https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok"
                       rel="noopener noreferrer"
                       showLinkIcon
                       target="_blank"
                     >
                       {content.sections.verification.labels.justMoney}
-                    </LoaderLink>
-                  ) : null}
-                  {snapshot?.reserves[2]?.href ? (
-                    <LoaderLink
+                  </LoaderLink>
+                  <LoaderLink
                       className="ft-link"
-                      href={snapshot.reserves[2].href}
+                      href="https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"
                       rel="noopener noreferrer"
                       showLinkIcon
                       target="_blank"
                     >
                       {content.sections.verification.labels.sunV3}
-                    </LoaderLink>
-                  ) : null}
+                  </LoaderLink>
                   <LoaderLink
                     className="ft-link"
                     href={officialContractsRepoUrl}

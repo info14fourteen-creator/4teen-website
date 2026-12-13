@@ -279,8 +279,8 @@ export async function VerificationPageView({
                         </tr>
                         <tr>
                           <th>{content.sections.liquidityState.rows.sunExecutor}</th>
-                          <td className="ft-right" title={snapshot.sunV3ExecutorAddress}>
-                            {shortenAddress(snapshot.sunV3ExecutorAddress)}
+                          <td className="ft-right" title={snapshot.sunV4ExecutorAddress || "TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr"}>
+                            {shortenAddress(snapshot.sunV4ExecutorAddress || "TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr")}
                           </td>
                         </tr>
                       </tbody>
