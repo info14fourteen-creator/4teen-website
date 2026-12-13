@@ -289,7 +289,6 @@ function renderMarkdownBlock(
 ) {
   switch (block.type) {
     case "heading": {
-      const id = block.level === 2 ? getHeadingId(block.text) : undefined;
 
       if (block.level === 1) {
         return (
@@ -304,7 +303,6 @@ function renderMarkdownBlock(
           <h2
             key={index}
             className="ft-whitepaper-page__md-h2"
-            id={id}
           >
             {renderInline(block.text, locale)}
           </h2>

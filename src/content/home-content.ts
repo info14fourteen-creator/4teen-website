@@ -351,7 +351,7 @@ const homeContentEn: HomePageContent = {
       unlockCycleDailyRuleSub: "Fixed lock for direct purchases",
       dailyLiquidityRuleLabel: "Daily Liquidity Rule",
       dailyLiquidityRuleValue: "6.43%",
-      dailyLiquidityRuleSub: "Released once per UTC day by controller logic",
+      dailyLiquidityRuleSub: "Daily reserve budget, split between two DEX routes",
     },
   },
   hero: {
@@ -527,7 +527,7 @@ const homeContentEn: HomePageContent = {
       controller: {
         label: "Controller",
         title: "FourteenLiquidityReserve",
-        text: "Releases 6.43% once per UTC day and controls when liquidity can move",
+        text: "Allocates 6.43% per UTC day, split equally between two routes that can each execute once.",
       },
       vault: {
         label: "Reserve Vault",
@@ -536,7 +536,7 @@ const homeContentEn: HomePageContent = {
       },
       bootstrapper: {
         label: "Preparation Layer",
-        title: "LiquidityBootstrapper",
+        title: "FourteenLiquidityBootstrapperV2",
         text: "Calculates required token amounts, pulls from FourteenVault, supplies executors, and triggers execution flow",
       },
       executors: [
@@ -674,7 +674,7 @@ const homeContentEn: HomePageContent = {
       rows: [
         { label: "Controller", value: "FourteenLiquidityReserve" },
         { label: "Reserve Vault", value: "FourteenVault" },
-        { label: "Preparation Layer", value: "LiquidityBootstrapper" },
+        { label: "Preparation Layer", value: "FourteenLiquidityBootstrapperV2" },
         { label: "Execution Split", value: "50% / 50%" },
         { label: "DEX Paths", value: "JustMoney + SunSwap V4" },
       ],
@@ -804,7 +804,7 @@ const homeContentEn: HomePageContent = {
         },
         {
           label: "Execution",
-          value: "LiquidityBootstrapper",
+          value: "FourteenLiquidityBootstrapperV2",
           href: "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa",
         },
         {

@@ -27,6 +27,7 @@ const routes = [
   "/ambassadors",
   "/verification",
   "/whitepaper",
+  "/whitepaper/v1-4",
   "/whitepaper/v1-3",
   "/whitepaper/v1-2",
   "/whitepaper/v1-1",

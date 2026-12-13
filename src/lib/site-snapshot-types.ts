@@ -325,5 +325,8 @@ export const verificationLinks = {
   teamLockVault: "https://tronscan.org/#/contract/TYBfbgvMW6awPdZfSSwWoEX3nJjrKWZS3h",
   airdropVault: "https://tronscan.org/#/contract/TV6eXKWCsZ15c3Svz39mRQWtBsqvNNBwpQ",
   justMoneyExecutor: "https://tronscan.org/#/contract/TZ5RrjwqqEgJg1eSq16k7j43eofGeokrok",
-  sunV3Executor: "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr",
+  sunV4Executor: "https://tronscan.org/#/contract/TVMRkwNwYw7mPgyeb5kJih3WrnQ2Bo6jgr",
+  justMoneyPair: "https://tronscan.org/#/contract/TNjuQDx9UjVBbNQnPvXFdbztak7vjyLLcz",
+  sunV4PoolManager: "https://tronscan.org/#/contract/TVjuTE3V5bMVdpfNhid8kD2v35T2k1u1Br",
+  legacyLiquidityController: "https://tronscan.org/#/contract/TVKBLwg222skKnZ3F3boTiH35KC7nvYEuZ",
 } as const;

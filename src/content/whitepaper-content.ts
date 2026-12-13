@@ -1,8 +1,9 @@
 import type { SupportedSiteLocale } from "@/lib/site-locale";
-import { whitepaperCurrentDocumentEn } from "@/content/whitepaper-v1-4";
+import { whitepaperCurrentDocumentEn as whitepaperV14DocumentEn } from "@/content/whitepaper-v1-4";
+import { whitepaperV15DocumentEn } from "@/content/whitepaper-v1-5";
 import { getGeneratedPageContent } from "../lib/generated-localization";
 
-export type WhitepaperVersionSlug = "v1-3" | "v1-2" | "v1-1" | "v1-0";
+export type WhitepaperVersionSlug = "v1-4" | "v1-3" | "v1-2" | "v1-1" | "v1-0";
 
 export type WhitepaperCurrentDocument = {
   href: string;
@@ -57,35 +58,35 @@ export type WhitepaperPageContent = {
   versions: Record<WhitepaperVersionSlug, WhitepaperVersionDocument>;
 };
 
-export const whitepaperVersionOrder: WhitepaperVersionSlug[] = ["v1-3", "v1-2", "v1-1", "v1-0"];
+export const whitepaperVersionOrder: WhitepaperVersionSlug[] = ["v1-4", "v1-3", "v1-2", "v1-1", "v1-0"];
 
 const whitepaperContentEn: WhitepaperPageContent = {
   metadata: {
-    title: "4TEEN Whitepaper 1.4",
+    title: "4TEEN Whitepaper 1.5",
     description:
-      whitepaperCurrentDocumentEn.lead,
+      whitepaperV15DocumentEn.lead,
   },
   ui: {
     brandSubtitle: "Whitepaper",
     whitepaperLabel: "Whitepaper",
-    currentLabel: "V1-4",
+    currentLabel: "V1-5",
     historicalLabel: "History",
     buyLabel: "Buy",
     routesLabel: "Whitepaper routes",
     tableColumnPrefix: "Column",
   },
-  current: whitepaperCurrentDocumentEn,
+  current: whitepaperV15DocumentEn,
   note: {
     eyebrow: "Historical Archive",
     title: "Earlier versions stay readable and separate from the current document.",
     body:
-      "The current route now serves the May 4, 2026 whitepaper. Earlier versions remain preserved on their own routes so the historical record stays intact, readable, and easier to localize later.",
+      "Earlier versions are available in the archive.",
   },
   switcher: {
     eyebrow: "Version Timeline",
     title: "Current first, historical versions kept beside it.",
     body:
-      "V1.4 is the current whitepaper. V1.3, V1.2, V1.1, and V1.0 remain available as preserved historical documents on their own routes.",
+      "Read version 1.5 or open a previous edition.",
   },
   document: {
     eyebrow: "Whitepaper Document",
@@ -93,6 +94,12 @@ const whitepaperContentEn: WhitepaperPageContent = {
       "The text below is rendered as a reading document. Current and historical versions stay separate so we can update the live document without rewriting the archive.",
   },
   versions: {
+    "v1-4": {
+      ...whitepaperV14DocumentEn,
+      slug: "v1-4",
+      href: "/whitepaper/v1-4",
+      status: "Historical",
+    },
     "v1-3": {
       slug: "v1-3",
       href: "/whitepaper/v1-3",

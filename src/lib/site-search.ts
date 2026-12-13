@@ -3,6 +3,7 @@ import { getGenesisDeckContent } from "@/content/genesis-content";
 import { getOnePagerContent } from "@/content/one-pager-content";
 import { getPublicPagesContent } from "@/content/public-pages-content";
 import { getAllSiteNav } from "@/lib/site-config";
+import { verificationLinks } from "@/lib/site-snapshot-types";
 import {
   defaultSiteLocale,
   localizeSiteHref,
@@ -177,17 +178,31 @@ export function getSiteSearchEntries(
     },
     {
       title: "FourteenLiquidityReserve",
-      href: "https://tronscan.org/#/contract/TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV",
+      href: verificationLinks.liquidityController,
       meta: copy.meta.coreContract,
       kind: "external",
       keywords: ["liquidity controller", "execute liquidity", "release", "router"],
     },
     {
-      title: "LiquidityBootstrapper",
-      href: "https://tronscan.org/#/contract/TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa",
+      title: "FourteenLiquidityBootstrapperV2",
+      href: verificationLinks.bootstrapper,
       meta: copy.meta.liquidityContract,
       kind: "external",
       keywords: ["bootstrapper", "liquidity", "executor", "sun", "justmoney"],
+    },
+    {
+      title: "FourteenJustMoneyExecutor",
+      href: verificationLinks.justMoneyExecutor,
+      meta: copy.meta.liquidityContract,
+      kind: "external",
+      keywords: ["justmoney", "liquidity", "executor", "lp"],
+    },
+    {
+      title: "SunV4LiquidityExecutor",
+      href: verificationLinks.sunV4Executor,
+      meta: copy.meta.liquidityContract,
+      kind: "external",
+      keywords: ["sunswap v4", "sun.io", "liquidity", "executor", "position nft"],
     },
     {
       title: "AirdropVault",

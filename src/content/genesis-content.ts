@@ -86,7 +86,7 @@ const genesisContentEn: GenesisDeckContent = {
       eyebrow: "Liquidity architecture",
       title: "6.43% daily execution",
       body:
-        "The liquidity controller can release value once per day above a hard 100 TRX threshold, then split execution across DEX-specific rails.",
+        "From a reserve balance of 100 TRX, the daily budget is 6.43%, split equally between JustMoney and SunSwap V4. Each route can execute once per UTC day.",
     },
   ],
   sections: [
@@ -119,7 +119,7 @@ const genesisContentEn: GenesisDeckContent = {
       eyebrow: "2. Rules over promises",
       title: "Control, liquidity, and reserves are separated",
       body:
-        "FourteenToken, FourteenController, FourteenLiquidityReserve, LiquidityBootstrapper, and the vault contracts each carry distinct responsibilities. That separation makes the system easier to verify, explain, and evolve.",
+        "FourteenToken, FourteenController, FourteenLiquidityReserve, FourteenLiquidityBootstrapperV2, and the vault contracts each carry distinct responsibilities. That separation makes the system easier to verify, explain, and evolve.",
     },
     {
       eyebrow: "3. Acquisition is native",
@@ -141,8 +141,8 @@ const genesisContentEn: GenesisDeckContent = {
       bullets: [
         "FourteenToken mints on direct purchase, locks each batch for 14 days, and routes incoming TRX by fixed 90 / 7 / 3 shares.",
         "FourteenController is the token owner and stores ambassador state, buyer bindings, processed purchase IDs, and reward accounting.",
-        "FourteenLiquidityReserve enforces a 100 TRX minimum and a once-per-UTC-day 6.43% release rule.",
-        "LiquidityBootstrapper prepares executor balances before controller-side execution instead of guessing liquidity inputs off-chain.",
+        "FourteenLiquidityReserve applies a 100 TRX minimum and a 6.43% UTC-day budget, divided equally between the two routes.",
+        "FourteenLiquidityBootstrapperV2 draws 4TEEN from FourteenVault as needed and executes each route independently.",
       ],
     },
     {
@@ -242,12 +242,12 @@ const genesisContentEn: GenesisDeckContent = {
       role: "Controller layer for purchase split and ecosystem logic.",
     },
     {
-      component: "Liquidity Controller",
+      component: "FourteenLiquidityReserve",
       address: "TMFqgRByEUNRXdnoj5pH1wtJwb5TwwMhtV",
       role: "90% liquidity-side TRX, daily execution rule.",
     },
     {
-      component: "Liquidity Bootstrapper",
+      component: "FourteenLiquidityBootstrapperV2",
       address: "TF1HfU8fwr4h8pm3nKnf9id7y3FEpaUvWa",
       role: "Prepares executor balances and triggers liquidity execution.",
     },

@@ -409,8 +409,17 @@ export async function VerificationPageView({
                       <LoaderLink className="ft-link" href={verificationLinks.justMoneyExecutor} rel="noopener noreferrer" showLinkIcon target="_blank">
                         {content.sections.verification.labels.justMoneyExecutor}
                       </LoaderLink>
-                      <LoaderLink className="ft-link" href={verificationLinks.sunV3Executor} rel="noopener noreferrer" showLinkIcon target="_blank">
-                        {content.sections.verification.labels.sunV3Executor}
+                      <LoaderLink className="ft-link" href={verificationLinks.sunV4Executor} rel="noopener noreferrer" showLinkIcon target="_blank">
+                        {content.sections.verification.labels.sunV4Executor}
+                      </LoaderLink>
+                      <LoaderLink className="ft-link" href={verificationLinks.justMoneyPair} rel="noopener noreferrer" showLinkIcon target="_blank">
+                        {content.sections.verification.labels.justMoneyPair}
+                      </LoaderLink>
+                      <LoaderLink className="ft-link" href={verificationLinks.sunV4PoolManager} rel="noopener noreferrer" showLinkIcon target="_blank">
+                        {content.sections.verification.labels.sunV4PoolManager}
+                      </LoaderLink>
+                      <LoaderLink className="ft-link" href={verificationLinks.legacyLiquidityController} rel="noopener noreferrer" showLinkIcon target="_blank">
+                        {content.sections.verification.labels.legacyLiquidityController}
                       </LoaderLink>
                     </div>
                   </div>

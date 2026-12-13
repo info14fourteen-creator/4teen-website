@@ -200,9 +200,9 @@ export const placeholderPages: Record<PlaceholderPageKey, PlaceholderPageData> =
   liquidity: {
     slug: "liquidity",
     eyebrow: "Liquidity",
-    title: "Liquidity route is being rebuilt from controller-side execution data.",
+    title: "Liquidity reserve and DEX execution",
     description:
-      "This page becomes the live monitoring layer for controller balance, daily execution rules, bootstrap preparation, executor paths, and event history.",
+      "Inspect the reserve balance, UTC-day budget and confirmed JustMoney and SunSwap V4 executions.",
     status: "Primary surface",
     sections: [
       {
@@ -218,7 +218,7 @@ export const placeholderPages: Record<PlaceholderPageKey, PlaceholderPageData> =
       {
         title: "Source of truth",
         text:
-          "Wallet liquidity-controller service plus FourteenLiquidityController and LiquidityBootstrapper contracts define this route.",
+          "Wallet liquidity-controller service plus FourteenLiquidityReserve and FourteenLiquidityBootstrapperV2 contracts define this route.",
       },
     ],
   },

@@ -57,7 +57,7 @@ const onePagerContentEn: OnePagerContent = {
       eyebrow: "Liquidity",
       title: "Daily controller cadence",
       body:
-        "The Liquidity Controller applies a once-per-UTC-day 6.43% execution rule above its threshold, splitting the route across JustMoney and SunSwap V4 executors.",
+        "From a reserve balance of 100 TRX, the daily budget is 6.43%, split equally between JustMoney and SunSwap V4. Each route can execute once per UTC day.",
     },
     {
       eyebrow: "Scale path",

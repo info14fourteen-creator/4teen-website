@@ -135,16 +135,16 @@ export type LiquidityPageContent = {
 
 const liquidityContentEn: LiquidityPageContent = {
   metadata: {
-    title: "Public Liquidity Controller",
+    title: "Liquidity Reserve and Execution",
     description:
-      "4TEEN public liquidity controller with live controller balance, public bootstrapper trigger path, reserve visibility, and confirmed execution feed.",
+      "Inspect the 4TEEN reserve balance and confirmed JustMoney and SunSwap V4 liquidity executions.",
   },
   hero: {
     eyebrow: "Liquidity Controller",
-    badge: "Public liquidity controller",
-    title: "Public 4TEEN Liquidity Controller",
+    badge: "Liquidity reserve and execution",
+    title: "4TEEN Liquidity Reserve and Execution",
     subtitle:
-      "Automation can wake the route, but any wallet can still pull the bootstrapper when the contract gate is open.",
+      "From 06:00 UTC, any wallet can submit an execution request. Each DEX route has its own daily limit.",
     body: [
       "This page should not read like a closed ops panel. It should make one thing obvious: controller-side TRX is visible, reserve-side inventory is visible, and the release rules still live on-chain.",
       "If the UTC window is open, the controller is above threshold, and the signing wallet has enough network resources, liquidity can still execute from the wallet even if the automation layer misses a day.",
@@ -186,14 +186,14 @@ const liquidityContentEn: LiquidityPageContent = {
       intro:
         "After 06:00 UTC, any signing wallet can call the bootstrapper if the reserve and the selected DEX routes pass their on-chain checks.",
       mainCard: {
-        eyebrow: "Public Liquidity Controller",
-        title: "Any wallet can wake the route. The controller still decides whether liquidity actually moves.",
+        eyebrow: "Liquidity Reserve and Execution",
+        title: "Public execution opens at 06:00 UTC.",
         text:
-          "That is the right separation of powers. Automation is allowed to help with timing, but the controller and bootstrapper remain the authority layer. The execution path does not disappear if a bot pauses.",
+          "The operator and keeper can execute earlier. The reserve and executors enforce eligibility when a transaction runs.",
         bullets: [
-          "Direct 4TEEN buys send 90% of purchase TRX into the controller balance.",
-          "LiquidityBootstrapper prepares the token side from FourteenVault before the controller executes.",
-          "The once-per-UTC-day rule, the minimum balance, the release percentage, and the split stay on-chain.",
+          "Direct 4TEEN buys send 90% of purchase TRX to FourteenLiquidityReserve.",
+          "FourteenLiquidityBootstrapperV2 draws 4TEEN from FourteenVault as needed and executes each route independently.",
+          "Each route can execute once per UTC day.",
         ],
       },
       cards: [
@@ -327,10 +327,10 @@ const liquidityContentEn: LiquidityPageContent = {
       eyebrow: "Verification",
       title: "Open the proof layer",
       body:
-        "Jump straight from the story into the rails underneath it: the controller contract, bootstrapper route, executor contracts, and the wallet implementation that exposes both automation and manual trigger.",
+        "Open the reserve, bootstrapper and executor contracts, or inspect the wallet and contracts repositories.",
       labels: {
         controller: "FourteenLiquidityReserve",
-        bootstrapper: "LiquidityBootstrapper",
+        bootstrapper: "FourteenLiquidityBootstrapperV2",
         justMoney: "JustMoney executor",
         sunV3: "SunSwap V4 executor",
         contractsRepo: "Contracts repository",
@@ -341,7 +341,7 @@ const liquidityContentEn: LiquidityPageContent = {
       eyebrow: "Next Step",
       title: "Open the wallet when you want to wake the route yourself",
       body:
-        "The site is where you verify the state. The mobile wallet is where a real user can inspect resources, call the bootstrapper, and sign the route if the controller gate is already open.",
+        "Use the website to verify state. A compatible wallet can inspect transaction resources and sign a call to the current bootstrapper.",
       openApp: "Open Liquidity in App",
       openBuy: "Open Buy Route",
     },
@@ -398,7 +398,7 @@ const liquidityContentRu: LiquidityPageContent = {
           "Это правильное разделение полномочий. Автоматизация помогает со временем, но контроллер и bootstrapper остаются слоем власти. Маршрут не исчезает, если бот остановился.",
         bullets: [
           "90% TRX от прямых покупок 4TEEN попадает в баланс контроллера.",
-          "LiquidityBootstrapper готовит токенную сторону из FourteenVault до исполнения контроллера.",
+          "FourteenLiquidityBootstrapperV2 готовит токенную сторону из FourteenVault до исполнения контроллера.",
           "Ограничение раз в UTC-день, минимум баланса, процент выпуска и сплит остаются on-chain.",
         ],
       },
@@ -469,7 +469,7 @@ const liquidityContentUz: LiquidityPageContent = {
     ...liquidityContentEn.sections,
     publicRoute: {
       eyebrow: "Ommaviy yo'nalish", title: "Avtomatlashtirish sozlangan. Ommaviy ijro hamyonga tegishli.", intro: "Ilovada avtomatlashtirish yo'li bor, ammo asosiy qoida kengroq: yo'nalish ommaviyligicha qoladi. Imzolovchi hamyon kontrakt shartlari bajarilganda bootstrapper-ni uyg'ota oladi.",
-      mainCard: { eyebrow: "Ommaviy likvidlik kontrolleri", title: "Istalgan hamyon yo'nalishni uyg'ota oladi. Likvidlik harakatlanishini kontroller hal qiladi.", text: "Avtomatlashtirish vaqtga yordam beradi, ammo kontroller va bootstrapper vakolat qatlami bo'lib qoladi. Bot to'xtasa ham yo'nalish yo'qolmaydi.", bullets: ["To'g'ridan-to'g'ri 4TEEN xaridlaridagi TRXning 90 foizi kontroller balansiga o'tadi.", "LiquidityBootstrapper ijrodan oldin FourteenVault-dan token tomonini tayyorlaydi.", "UTC kunlik qoida, minimal balans, chiqarish foizi va split on-chain qoladi."] },
+      mainCard: { eyebrow: "Ommaviy likvidlik kontrolleri", title: "Istalgan hamyon yo'nalishni uyg'ota oladi. Likvidlik harakatlanishini kontroller hal qiladi.", text: "Avtomatlashtirish vaqtga yordam beradi, ammo kontroller va bootstrapper vakolat qatlami bo'lib qoladi. Bot to'xtasa ham yo'nalish yo'qolmaydi.", bullets: ["To'g'ridan-to'g'ri 4TEEN xaridlaridagi TRXning 90 foizi kontroller balansiga o'tadi.", "FourteenLiquidityBootstrapperV2 ijrodan oldin FourteenVault-dan token tomonini tayyorlaydi.", "UTC kunlik qoida, minimal balans, chiqarish foizi va split on-chain qoladi."] },
       cards: [{ eyebrow: "Avtomatlashtirish", title: "Hamyon repozitoriyasida uyg'otish yo'li bor", text: "Mobil oqim likvidlik triggeri va avtomatlashtirish yordamchisini ko'rsatadi." }, { eyebrow: "Qo'lda trigger", title: "Avtomatlashtirish o'tkazib yuborsa ham foydalanuvchi yo'nalishni imzolashi mumkin", text: "Hamyon oddiy sessiyada bootstrapAndExecute() chaqiradi. Geyt ochiq va resurslar bo'lsa likvidlik o'tadi." }],
       note: "Bu ommaviy kontroller, xususiy bэkofis emas. Yo'nalish avtomatlashtirish qatlamidan mustaqil yashaydi.",
     },
