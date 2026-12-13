@@ -49,9 +49,11 @@ const whitepaperHeadingIdMap: Record<string, string> = {
   "ambassador system": "wp-ambassadors",
   "vault architecture": "wp-vaults",
   governance: "wp-governance",
+  "governance and operating controls": "wp-governance",
   "governance & permissions": "wp-governance",
   "frontend disclaimer": "wp-frontend",
   "security considerations": "wp-security",
+  "security and risk": "wp-security",
   "what 4teen is not": "wp-not",
   verification: "wp-verify",
   "on-chain components & verification": "wp-verify",
@@ -239,13 +241,13 @@ function renderInline(
       const internal = href.startsWith("/");
       nodes.push(
         anchor ? (
-          <a key={`anchor-${matchIndex}`} className="ft-link" href={href}>
+          <a key={`anchor-${matchIndex}`} href={href}>
             {label}
           </a>
         ) : internal ? (
           <a
             key={`link-${matchIndex}`}
-            className="ft-link"
+
             href={localizeSiteHref(href, locale)}
           >
             {label}
@@ -253,7 +255,7 @@ function renderInline(
         ) : (
           <a
             key={`link-${matchIndex}`}
-            className="ft-link"
+
             href={href}
             rel="noopener noreferrer"
             target="_blank"
@@ -311,7 +313,11 @@ function renderMarkdownBlock(
 
       if (block.level === 3) {
         return (
-          <h3 key={index} className="ft-whitepaper-page__md-h3">
+          <h3
+            key={index}
+            className="ft-whitepaper-page__md-h3"
+            id={block.text === "Price Growth Schedule (Direct Purchase)" ? "schedule" : undefined}
+          >
             {renderInline(block.text, locale)}
           </h3>
         );
@@ -421,137 +427,89 @@ function splitMarkdownSections(blocks: MarkdownBlock[]) {
   return { intro, sections };
 }
 
-function WhitepaperStaticLink({
-  href,
-  children,
-  className,
-  active = false,
-  external = false,
-  locale = defaultSiteLocale,
-}: {
-  href: string;
-  children: ReactNode;
-  className?: string;
-  active?: boolean;
-  external?: boolean;
-  locale?: SupportedSiteLocale;
-}) {
-  const resolvedHref = external ? href : localizeSiteHref(href, locale);
-
-  return (
-    <a
-      className={`${className ?? ""}${active ? " is-active" : ""}`}
-      href={resolvedHref}
-      rel={external ? "noopener noreferrer" : undefined}
-      target={external ? "_blank" : undefined}
-    >
-      {children}
-    </a>
-  );
-}
-
-function WhitepaperHeader({
+function WhitepaperReader({
+  document,
+  locale,
   activeSlug,
-  activeCurrent = false,
-  locale,
 }: {
+  document: WhitepaperCurrentDocument | WhitepaperVersionDocument;
+  locale: SupportedSiteLocale;
   activeSlug?: WhitepaperVersionSlug;
-  activeCurrent?: boolean;
-  locale: SupportedSiteLocale;
 }) {
-  const content = getWhitepaperPageContent(locale);
+  const { ui } = getWhitepaperPageContent(locale);
+  const { intro, sections } = splitMarkdownSections(parseMarkdownDocument(document.document));
+  const contentStart = intro.findIndex((block) =>
+    !(block.type === "heading" && block.level === 1) &&
+    !(block.type === "paragraph" && /^\*\*(Version|Date):\*\*/.test(block.text)) &&
+    block.type !== "hr",
+  );
+  const introduction = contentStart < 0 ? [] : intro.slice(contentStart);
+  const versions = [
+    { href: "/whitepaper", label: ui.currentLabel, active: !activeSlug },
+    ...whitepaperVersionOrder.map((slug) => ({
+      href: `/whitepaper/${slug}`,
+      label: slug.toUpperCase(),
+      active: activeSlug === slug,
+    })),
+  ];
 
   return (
-    <header className="ft-whitepaper-page__header">
-      <div className="ft-container--wide">
-        <div className="ft-whitepaper-page__header-bar">
-          <a className="ft-whitepaper-page__brand" href={localizeSiteHref("/", locale)}>
-            <span className="ft-whitepaper-page__brand-mark">4</span>
-            <span className="ft-whitepaper-page__brand-copy">
-              <span className="ft-whitepaper-page__brand-title">4TEEN</span>
-              <span className="ft-whitepaper-page__brand-subtitle">{content.ui.brandSubtitle}</span>
-            </span>
-          </a>
+    <main className="ft-theme ft-page-main ft-page-main--chrome ft-whitepaper-page">
+      <FourteenMobileShell />
+      <FourteenTopbar />
+      <div className="ft-whitepaper-page__section ft-whitepaper-page__reader">
+        <header id="wp-top" className="ft-whitepaper-page__version-hero">
+          <p className="ft-whitepaper-page__hero-meta">
+            <span className="ft-eyebrow">{ui.whitepaperLabel}</span>
+            <span>{document.version}</span>
+            <span>{document.date}</span>
+            <span>{document.status}</span>
+          </p>
+          <h1 className="ft-title-lg">{document.title}</h1>
+          <p className="ft-lead">{document.lead}</p>
 
-          <nav aria-label={content.ui.routesLabel} className="ft-whitepaper-page__header-nav">
-            <WhitepaperStaticLink
-              className="ft-whitepaper-page__header-link"
-              href="/whitepaper"
-              active={activeCurrent}
-              locale={locale}
-            >
-              {content.ui.currentLabel}
-            </WhitepaperStaticLink>
-            {whitepaperVersionOrder.map((slug) => (
-              <WhitepaperStaticLink
-                key={slug}
-                className="ft-whitepaper-page__header-link"
-                href={`/whitepaper/${slug}`}
-                active={activeSlug === slug}
-                locale={locale}
+          <nav aria-label={ui.routesLabel} className="ft-whitepaper-page__header-nav">
+            {versions.map(({ href, label, active }) => (
+              <a
+                key={href}
+                className={`ft-whitepaper-page__header-link${active ? " is-active" : ""}`}
+                aria-current={active ? "page" : undefined}
+                href={localizeSiteHref(href, locale)}
               >
-                {slug.toUpperCase()}
-              </WhitepaperStaticLink>
+                {label}
+              </a>
             ))}
-            <WhitepaperStaticLink
-              className="ft-whitepaper-page__header-link"
-              href="/buy"
-              locale={locale}
-            >
-              {content.ui.buyLabel}
-            </WhitepaperStaticLink>
           </nav>
-        </div>
+        </header>
+
+        <article
+          className="ft-whitepaper-page__document ft-whitepaper-page__document-card"
+          lang="en"
+          dir="ltr"
+        >
+          {introduction.length > 0 && (
+            <div className="ft-whitepaper-page__markdown-section ft-whitepaper-page__markdown-section--intro">
+              {introduction.map((block, index) =>
+                renderMarkdownBlock(block, index, ui.tableColumnPrefix, locale),
+              )}
+            </div>
+          )}
+          {sections.map((section) => (
+            <section
+              key={section.id}
+              id={section.id}
+              className="ft-whitepaper-page__markdown-section"
+              aria-label={section.title}
+            >
+              {section.blocks.map((block, index) =>
+                renderMarkdownBlock(block, index, ui.tableColumnPrefix, locale),
+              )}
+            </section>
+          ))}
+        </article>
       </div>
-    </header>
-  );
-}
-
-function WhitepaperVersionCard({
-  document,
-  active = false,
-  locale,
-}: {
-  document: WhitepaperVersionDocument;
-  active?: boolean;
-  locale: SupportedSiteLocale;
-}) {
-  return (
-    <WhitepaperStaticLink
-      className="ft-card ft-card--plain ft-whitepaper-page__switcher-card"
-      href={document.href}
-      active={active}
-      locale={locale}
-    >
-      <p className="ft-card-title-top">{document.version}</p>
-      <h3 className="ft-card-title">{document.date}</h3>
-      <p className="ft-overline">{document.status}</p>
-      <p className="ft-text">{document.lead}</p>
-    </WhitepaperStaticLink>
-  );
-}
-
-function WhitepaperCurrentCard({
-  document,
-  active = false,
-  locale,
-}: {
-  document: WhitepaperCurrentDocument;
-  active?: boolean;
-  locale: SupportedSiteLocale;
-}) {
-  return (
-    <WhitepaperStaticLink
-      className="ft-card ft-card--plain ft-whitepaper-page__switcher-card"
-      href={document.href}
-      active={active}
-      locale={locale}
-    >
-      <p className="ft-card-title-top">{document.version}</p>
-      <h3 className="ft-card-title">{document.date}</h3>
-      <p className="ft-overline">{document.status}</p>
-      <p className="ft-text">{document.lead}</p>
-    </WhitepaperStaticLink>
+      <SiteFooter includeOnWhitepaper />
+    </main>
   );
 }
 
@@ -560,102 +518,7 @@ export function WhitepaperCurrentPage({
 }: {
   locale?: SupportedSiteLocale;
 }) {
-  const content = getWhitepaperPageContent(locale);
-  const document = getCurrentWhitepaperDocument(locale);
-  const blocks = parseMarkdownDocument(document.document);
-  const { intro, sections } = splitMarkdownSections(blocks);
-
-  return (
-    <main className="ft-theme ft-page-main ft-page-main--chrome ft-whitepaper-page">
-      <FourteenMobileShell />
-      <FourteenTopbar />
-      <section className="ft-section ft-section--hero ft-whitepaper-page__section">
-        <div className="ft-container--wide ft-stack ft-stack--xl">
-          <WhitepaperHeader activeCurrent locale={locale} />
-
-          <article className="ft-card ft-card--strong ft-whitepaper-page__version-hero">
-            <div className="ft-stack ft-stack--lg">
-              <div className="ft-whitepaper-page__hero-meta">
-                <span className="ft-eyebrow ft-whitepaper-page__hero-meta-pill">
-                  {content.ui.whitepaperLabel}
-                </span>
-                <span className="ft-whitepaper-page__hero-meta-pill">{document.version}</span>
-                <span className="ft-whitepaper-page__hero-meta-pill">{document.date}</span>
-                <span className="ft-whitepaper-page__hero-meta-pill">{document.status}</span>
-              </div>
-
-              <div className="ft-stack ft-stack--md">
-                <h1 className="ft-title-lg">{document.title}</h1>
-                <p className="ft-lead">{document.lead}</p>
-              </div>
-            </div>
-          </article>
-
-          <article className="ft-card ft-card--plain ft-whitepaper-page__document-card">
-            <div className="ft-stack ft-stack--md">
-              <div className="ft-stack ft-stack--xs">
-                <p className="ft-overline">{content.document.eyebrow}</p>
-                <h2 className="ft-subtitle">
-                  {document.version} • {document.title}
-                </h2>
-              </div>
-
-              <p className="ft-text">{content.document.body}</p>
-
-              <div className="ft-whitepaper-page__document ft-whitepaper-page__document-body">
-                {intro.length > 0 ? (
-                  <section className="ft-whitepaper-page__markdown-section ft-whitepaper-page__markdown-section--intro">
-                    {intro.map((block, index) =>
-                      renderMarkdownBlock(block, index, content.ui.tableColumnPrefix, locale),
-                    )}
-                  </section>
-                ) : null}
-
-                {sections.map((section, sectionIndex) => (
-                  <section
-                    key={section.id}
-                    className="ft-whitepaper-page__markdown-section"
-                    id={section.id}
-                  >
-                    {section.blocks.map((block, blockIndex) =>
-                      renderMarkdownBlock(
-                        block,
-                        sectionIndex * 1000 + blockIndex,
-                        content.ui.tableColumnPrefix,
-                        locale,
-                      ),
-                    )}
-                  </section>
-                ))}
-              </div>
-            </div>
-          </article>
-
-          <article className="ft-card ft-card--plain ft-whitepaper-page__switcher-panel">
-            <div className="ft-stack ft-stack--md">
-              <div className="ft-stack ft-stack--xs">
-                <p className="ft-overline">{content.switcher.eyebrow}</p>
-                <h2 className="ft-subtitle">{content.switcher.title}</h2>
-              </div>
-
-              <p className="ft-text">{content.switcher.body}</p>
-
-              <div className="ft-grid ft-grid--4 ft-whitepaper-page__switcher-grid">
-                {whitepaperVersionOrder.map((slug) => (
-                  <WhitepaperVersionCard
-                    key={slug}
-                    document={content.versions[slug]}
-                    locale={locale}
-                  />
-                ))}
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-      <SiteFooter includeOnWhitepaper />
-    </main>
-  );
+  return <WhitepaperReader document={getCurrentWhitepaperDocument(locale)} locale={locale} />;
 }
 
 export function WhitepaperArchivePage({
@@ -673,107 +536,11 @@ export function WhitepaperVersionPage({
   slug: WhitepaperVersionSlug;
   locale?: SupportedSiteLocale;
 }) {
-  const content = getWhitepaperPageContent(locale);
-  const currentDocument = getCurrentWhitepaperDocument(locale);
-  const document = getWhitepaperVersionDocument(locale, slug);
-  const blocks = parseMarkdownDocument(document.document);
-  const { intro, sections } = splitMarkdownSections(blocks);
-
   return (
-    <main className="ft-theme ft-page-main ft-page-main--chrome ft-whitepaper-page">
-      <FourteenMobileShell />
-      <FourteenTopbar />
-      <section className="ft-section ft-section--hero ft-whitepaper-page__section">
-        <div className="ft-container--wide ft-stack ft-stack--xl">
-          <WhitepaperHeader activeSlug={slug} locale={locale} />
-
-          <article className="ft-card ft-card--strong ft-whitepaper-page__version-hero">
-            <div className="ft-stack ft-stack--lg">
-              <div className="ft-whitepaper-page__hero-meta">
-                <span className="ft-eyebrow ft-whitepaper-page__hero-meta-pill">
-                  {content.ui.whitepaperLabel}
-                </span>
-                <span className="ft-whitepaper-page__hero-meta-pill">{document.version}</span>
-                <span className="ft-whitepaper-page__hero-meta-pill">{document.date}</span>
-                <span className="ft-whitepaper-page__hero-meta-pill">{document.status}</span>
-              </div>
-
-              <div className="ft-stack ft-stack--md">
-                <h1 className="ft-title-lg">{document.title}</h1>
-                <p className="ft-lead">{document.lead}</p>
-              </div>
-            </div>
-          </article>
-
-          <article className="ft-card ft-card--plain ft-whitepaper-page__switcher-panel">
-            <div className="ft-stack ft-stack--md">
-              <div className="ft-stack ft-stack--xs">
-                <p className="ft-overline">{content.switcher.eyebrow}</p>
-                <h2 className="ft-subtitle">{content.switcher.title}</h2>
-              </div>
-
-              <p className="ft-text">{content.switcher.body}</p>
-
-              <div className="ft-grid ft-grid--4 ft-whitepaper-page__switcher-grid">
-                <WhitepaperCurrentCard
-                  active={false}
-                  document={currentDocument}
-                  locale={locale}
-                />
-                {whitepaperVersionOrder.map((versionSlug) => (
-                  <WhitepaperVersionCard
-                    key={versionSlug}
-                    active={versionSlug === slug}
-                    document={content.versions[versionSlug]}
-                    locale={locale}
-                  />
-                ))}
-              </div>
-            </div>
-          </article>
-
-          <article className="ft-card ft-card--plain ft-whitepaper-page__document-card">
-            <div className="ft-stack ft-stack--md">
-              <div className="ft-stack ft-stack--xs">
-                <p className="ft-overline">{content.document.eyebrow}</p>
-                <h2 className="ft-subtitle">
-                  {document.version} • {document.title}
-                </h2>
-              </div>
-
-              <p className="ft-text">{content.document.body}</p>
-
-              <div className="ft-whitepaper-page__document ft-whitepaper-page__document-body">
-                {intro.length > 0 ? (
-                  <section className="ft-whitepaper-page__markdown-section ft-whitepaper-page__markdown-section--intro">
-                    {intro.map((block, index) =>
-                      renderMarkdownBlock(block, index, content.ui.tableColumnPrefix, locale),
-                    )}
-                  </section>
-                ) : null}
-
-                {sections.map((section, sectionIndex) => (
-                  <section
-                    key={section.id}
-                    className="ft-whitepaper-page__markdown-section"
-                    id={section.id}
-                  >
-                    {section.blocks.map((block, blockIndex) =>
-                      renderMarkdownBlock(
-                        block,
-                        sectionIndex * 1000 + blockIndex,
-                        content.ui.tableColumnPrefix,
-                        locale,
-                      ),
-                    )}
-                  </section>
-                ))}
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-      <SiteFooter includeOnWhitepaper />
-    </main>
+    <WhitepaperReader
+      document={getWhitepaperVersionDocument(locale, slug)}
+      activeSlug={slug}
+      locale={locale}
+    />
   );
 }
