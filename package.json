@@ -8,7 +8,7 @@
     "prepare:blog-snapshot": "node scripts/blog-migration/stage-snapshot-asset.mjs",
     "prepare:localization-runtime": "node scripts/localization/build-runtime-bundle.mjs",
     "build": "pnpm prepare:blog-snapshot && pnpm prepare:localization-runtime && next build --webpack",
-    "cf:build": "pnpm run clean:build-artifacts && pnpm prepare:blog-snapshot && pnpm prepare:localization-runtime && opennextjs-cloudflare build",
+    "cf:build": "pnpm run clean:build-artifacts && pnpm prepare:blog-snapshot && pnpm prepare:localization-runtime && opennextjs-cloudflare build && node scripts/stage-static-pages.mjs",
     "preview": "pnpm run cf:preview",
     "cf:preview": "pnpm run cf:build && opennextjs-cloudflare preview",
     "deploy": "pnpm run cf:deploy",
