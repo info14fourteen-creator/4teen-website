@@ -1,22 +1,27 @@
 import { ungzip } from "pako";
 import { compressedLocalization } from "../content/localization-runtime";
 
-type GeneratedLocalization = Record<
-  string,
-  Record<string, unknown>
->;
+type LocaleContent = Record<string, unknown>;
 
-// The source JSON is large enough to exceed the Cloudflare Worker bundle cap.
-// It is generated as gzip+base64 at build time and unpacked once per isolate.
-const generated = JSON.parse(
-  new TextDecoder().decode(
-    ungzip(
-      Uint8Array.from(atob(compressedLocalization), (character) =>
-        character.charCodeAt(0),
-      ),
-    ),
-  ),
-) as GeneratedLocalization;
+const decodedLocales = new Map<string, LocaleContent>();
+
+function getLocaleContent(locale: string): LocaleContent | undefined {
+  if (!Object.hasOwn(compressedLocalization, locale)) return undefined;
+
+  const decoded = decodedLocales.get(locale);
+  if (decoded) return decoded;
+
+  // Decode one locale on first use to limit cold-start CPU in Cloudflare.
+  const bytes = atob(compressedLocalization[locale]);
+  const compressed = new Uint8Array(bytes.length);
+  for (let index = 0; index < bytes.length; index++) {
+    compressed[index] = bytes.charCodeAt(index);
+  }
+  const content = JSON.parse(new TextDecoder().decode(ungzip(compressed))) as LocaleContent;
+
+  decodedLocales.set(locale, content);
+  return content;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -52,7 +57,7 @@ export function getGeneratedPageContent<T>(
   page: string,
   fallback: T,
 ): T {
-  return mergeLocalizedContent(fallback, generated[locale]?.[page]);
+  return mergeLocalizedContent(fallback, getLocaleContent(locale)?.[page]);
 }
 
 export function getGeneratedGlobalContent<T>(
@@ -60,7 +65,7 @@ export function getGeneratedGlobalContent<T>(
   section: "chrome" | "nav" | "search",
   fallback: T,
 ): T {
-  const globalContent = generated[locale]?.global as
+  const globalContent = getLocaleContent(locale)?.global as
     | Record<string, unknown>
     | undefined;
 
