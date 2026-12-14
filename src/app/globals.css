@@ -10495,7 +10495,7 @@ button:not(:disabled),
   html[data-ft-browser-safari="true"] .ft-site-header .ft-brand-copy .ft-header-market__eq,
   html[data-ft-browser-safari="true"] .ft-site-header .ft-brand-copy .ft-header-market__status,
   html[data-ft-browser-safari="true"] .ft-tagline-rotator__line {
-    font-size: 8.2px;
+    font-size: 8.5px;
     line-height: 1;
   }
 
@@ -10507,7 +10507,7 @@ button:not(:disabled),
   html[data-ft-browser-safari="true"] .ft-site-footer__link,
   html[data-ft-browser-safari="true"] .ft-site-footer__brand-link,
   html[data-ft-browser-safari="true"] .ft-site-footer__meta-link {
-    font-size: 8.4px;
+    font-size: 7.7px;
     letter-spacing: 0.06em;
   }
 
