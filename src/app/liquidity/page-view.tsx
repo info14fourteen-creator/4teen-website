@@ -1,3 +1,4 @@
+import { liquidityAutomationNote } from "@/content/liquidity-automation-note";
 import type { Metadata } from "next";
 
 import { FourteenMobileShell } from "@/components/site/mobile-shell";
@@ -326,6 +327,7 @@ export async function LiquidityPageView({
               </div>
 
               <p className="ft-note">{content.sections.publicRoute.note}</p>
+              <p className="ft-note">{liquidityAutomationNote[locale]}</p>
             </div>
           </article>
 

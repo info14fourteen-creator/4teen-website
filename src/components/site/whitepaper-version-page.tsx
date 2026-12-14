@@ -1,3 +1,4 @@
+import { liquidityAutomationNote } from "@/content/liquidity-automation-note";
 import {
   getCurrentWhitepaperDocument,
   getWhitepaperPageContent,
@@ -11,6 +12,7 @@ import {
   defaultSiteLocale,
   localizeSiteHref,
   type SupportedSiteLocale,
+  getSiteTextDirection,
 } from "@/lib/site-locale";
 import type { ReactNode } from "react";
 import { FourteenMobileShell } from "@/components/site/mobile-shell";
@@ -503,6 +505,11 @@ function WhitepaperReader({
             >
               {section.blocks.map((block, index) =>
                 renderMarkdownBlock(block, index, ui.tableColumnPrefix, locale),
+              )}
+              {!activeSlug && section.id === "wp-execution" && (
+                <p className="ft-note" lang={locale} dir={getSiteTextDirection(locale)}>
+                  {liquidityAutomationNote[locale]}
+                </p>
               )}
             </section>
           ))}
