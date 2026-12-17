@@ -13,7 +13,7 @@ function formatHeaderPrice(value: string | number | null | undefined) {
     return typeof value === "string" && value.trim() ? value.trim() : "—";
   }
 
-  return numeric.toFixed(2);
+  return numeric.toFixed(numeric > 0 && numeric < 1 ? 6 : 2);
 }
 
 function MarketPriceLoading({ compact = false }: { compact?: boolean }) {
